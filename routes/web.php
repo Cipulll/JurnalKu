@@ -3,9 +3,14 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\WhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app')->name('login');
+
+// Webhook WhatsApp (Meta) — publik, di luar group auth.
+Route::get('/whatsapp/webhook', [WhatsAppController::class, 'verify']);
+Route::post('/whatsapp/webhook', [WhatsAppController::class, 'receive']);
 
 Route::middleware('guest')->group(function (): void {
     Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
