@@ -4,12 +4,13 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\JournalController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'app');
+Route::view('/', 'app')->name('login');
 
 Route::middleware('guest')->group(function (): void {
     Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 });
+
 Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth');
 
 Route::prefix('api')->middleware('auth')->group(function (): void {
