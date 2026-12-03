@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Budget;
 use App\Models\JournalEntry;
 use App\Models\Task;
 use App\Models\Transaction;
@@ -27,6 +28,8 @@ class JournalController extends Controller
                 ->map(fn (Transaction $transaction) => $this->transactionPayload($transaction)),
             'notes' => $user->journalEntries()->orderByDesc('date')->orderByDesc('id')->get()
                 ->map(fn (JournalEntry $entry) => $this->notePayload($entry)),
+            'budgets' => $user->budgets()->orderBy('category')->get()
+                ->map(fn (Budget $budget) => $this->budgetPayload($budget)),
         ]);
     }
 
@@ -150,6 +153,28 @@ class JournalController extends Controller
         return response()->json([], 204);
     }
 
+    public function storeBudget(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'category' => ['required', Rule::in(['Makanan', 'Belanja', 'Transportasi', 'Tagihan', 'Lainnya'])],
+            'month' => ['required', 'regex:/^\d{4}-\d{2}$/'],
+            'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
+        ]);
+        $budget = $request->user()->budgets()->updateOrCreate(
+            ['category' => $data['category'], 'month' => $data['month']],
+            ['amount' => $data['amount']]
+        );
+
+        return response()->json($this->budgetPayload($budget->refresh()), $budget->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function deleteBudget(Request $request, int $budgetId): JsonResponse
+    {
+        $request->user()->budgets()->findOrFail($budgetId)->delete();
+
+        return response()->json([], 204);
+    }
+
     private function taskPayload(Task $task): array
     {
         return [
@@ -179,6 +204,16 @@ class JournalController extends Controller
             'title' => $entry->title,
             'body' => $entry->body,
             'date' => $entry->date->format('Y-m-d'),
+        ];
+    }
+
+    private function budgetPayload(Budget $budget): array
+    {
+        return [
+            'id' => $budget->id,
+            'category' => $budget->category,
+            'month' => $budget->month,
+            'amount' => $budget->amount,
         ];
     }
 }

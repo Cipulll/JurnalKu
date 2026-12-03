@@ -50,6 +50,7 @@ function App() {
     const [tasks, setTasks] = useState([]);
     const [transactions, setTransactions] = useState([]);
     const [notes, setNotes] = useState([]);
+    const [budgets, setBudgets] = useState([]);
     const [isBootstrapping, setIsBootstrapping] = useState(true);
     const [bootstrapError, setBootstrapError] = useState('');
     const [requestError, setRequestError] = useState('');
@@ -62,6 +63,7 @@ function App() {
         setTasks(data.tasks);
         setTransactions(data.transactions);
         setNotes(data.notes);
+        setBudgets(data.budgets || []);
     };
 
     const loadBootstrap = async () => {
@@ -214,6 +216,21 @@ function App() {
         if (count > 0) setDeleteTarget({ kind: 'doneTasks', count });
     };
 
+    const saveBudget = async (category, amount) => {
+        const saved = await api.saveBudget({ category, month: currentMonth, amount: Number(amount) });
+        setBudgets((items) => {
+            const exists = items.some((item) => item.id === saved.id);
+            return exists
+                ? items.map((item) => item.id === saved.id ? saved : item)
+                : [...items, saved];
+        });
+        setRequestError('');
+    };
+
+    const requestDeleteBudget = (id, category) => {
+        setDeleteTarget({ kind: 'budget', id, title: `anggaran ${category}` });
+    };
+
     const performDelete = async () => {
         if (!deleteTarget) return;
         setIsDeleting(true);
@@ -227,6 +244,9 @@ function App() {
             } else if (deleteTarget.kind === 'note') {
                 await api.deleteNote(deleteTarget.id);
                 setNotes((items) => items.filter((note) => note.id !== deleteTarget.id));
+            } else if (deleteTarget.kind === 'budget') {
+                await api.deleteBudget(deleteTarget.id);
+                setBudgets((items) => items.filter((item) => item.id !== deleteTarget.id));
             } else if (deleteTarget.kind === 'doneTasks') {
                 const doneIds = tasks.filter((task) => task.done).map((task) => task.id);
                 await Promise.all(doneIds.map((id) => api.deleteTask(id)));
@@ -247,7 +267,9 @@ function App() {
             ? 'Hapus tugas ini?'
             : deleteTarget.kind === 'transaction'
                 ? 'Hapus transaksi ini?'
-                : 'Hapus catatan ini?';
+                : deleteTarget.kind === 'budget'
+                    ? 'Hapus anggaran ini?'
+                    : 'Hapus catatan ini?';
     const deleteDescription = !deleteTarget ? '' : deleteTarget.kind === 'doneTasks'
         ? `${deleteTarget.count} tugas yang sudah selesai akan dihapus secara permanen.`
         : `"${deleteTarget.title}" akan dihapus secara permanen dan tidak bisa dikembalikan.`;
@@ -259,6 +281,7 @@ function App() {
             setTasks([]);
             setTransactions([]);
             setNotes([]);
+            setBudgets([]);
             setActivePage('dashboard');
         } catch (error) {
             setRequestError(error.message);
@@ -316,7 +339,7 @@ function App() {
                             />
                         )}
                         {activePage === 'tasks' && <TasksPage tasks={tasks} onToggle={toggleTask} onRemove={requestDeleteTask} onEdit={openEdit} onAdd={() => quickAction('task')} onClearDone={requestClearDone} />}
-                        {activePage === 'finance' && <FinancePage transactions={transactions} onRemove={requestDeleteTransaction} onEdit={openEdit} onAdd={() => quickAction('transaction')} />}
+                        {activePage === 'finance' && <FinancePage transactions={transactions} budgets={budgets} onRemove={requestDeleteTransaction} onEdit={openEdit} onAdd={() => quickAction('transaction')} onSaveBudget={saveBudget} onRequestDeleteBudget={requestDeleteBudget} />}
                         {activePage === 'notes' && <NotesPage notes={notes} onRemove={requestDeleteNote} onEdit={openEdit} onAdd={() => quickAction('note')} />}
                         {activePage === 'reports' && <ReportsPage transactions={transactions} />}
                         </div>
@@ -541,7 +564,7 @@ function TasksPage({ tasks, onToggle, onRemove, onEdit, onAdd, onClearDone }) {
     );
 }
 
-function FinancePage({ transactions, onRemove, onEdit, onAdd }) {
+function FinancePage({ transactions, budgets, onRemove, onEdit, onAdd, onSaveBudget, onRequestDeleteBudget }) {
     const [typeFilter, setTypeFilter] = useState('all');
     const [monthFilter, setMonthFilter] = useState(currentMonth);
     const [query, setQuery] = useState('');
@@ -565,6 +588,7 @@ function FinancePage({ transactions, onRemove, onEdit, onAdd }) {
                 <StatCard label="Pengeluaran periode ini" value={formatRupiah(totalExpenses)} icon={ArrowUpRight} tone="chip-rose" helper={filterHelper} />
                 <StatCard label="Sisa dana periode ini" value={formatRupiah(totalIncome - totalExpenses)} icon={Wallet} tone="chip-accent" helper={filterHelper} />
             </div>
+            <BudgetSection transactions={transactions} budgets={budgets} onSave={onSaveBudget} onRequestDelete={onRequestDeleteBudget} />
             <div className="card p-5 sm:p-6">
                 <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display font-extrabold tracking-tight theme-text">Semua transaksi</h2><span className="rounded-full px-2.5 py-1 text-xs font-bold accent-bg-soft accent-ink">{filtered.length}</span></div>
                 <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -582,6 +606,118 @@ function FinancePage({ transactions, onRemove, onEdit, onAdd }) {
                 {filtered.length ? <div className="divide-y theme-border">{filtered.map((item) => <TransactionRow key={item.id} item={item} onRemove={onRemove} onEdit={onEdit} />)}</div> : <EmptyState icon={Wallet} text={transactions.length ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Belum ada transaksi. Catatan pertamamu bisa dimulai sekarang.'} />}
             </div>
         </div>
+    );
+}
+
+function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
+    const [editingCategory, setEditingCategory] = useState(null);
+    const [amount, setAmount] = useState('');
+    const [error, setError] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
+
+    const spentByCategory = useMemo(() => {
+        const totals = {};
+        transactions.forEach((item) => {
+            if (item.type === 'expense' && monthKey(item.date) === currentMonth) {
+                totals[item.category] = (totals[item.category] || 0) + item.amount;
+            }
+        });
+        return totals;
+    }, [transactions]);
+
+    const budgetFor = (category) => budgets.find((item) => item.category === category && item.month === currentMonth);
+    const totalBudget = expenseCategories.reduce((sum, category) => sum + (budgetFor(category)?.amount || 0), 0);
+    const totalSpent = expenseCategories.reduce((sum, category) => sum + (spentByCategory[category] || 0), 0);
+    const totalPercent = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+
+    const openBudget = (category) => {
+        const existing = budgetFor(category);
+        setAmount(existing ? String(existing.amount) : '');
+        setError('');
+        setEditingCategory(category);
+    };
+
+    const saveBudget = async (event) => {
+        event.preventDefault();
+        setError('');
+        setIsSaving(true);
+        try {
+            await onSave(editingCategory, amount);
+            setEditingCategory(null);
+        } catch (err) {
+            setError(Object.values(err.errors || {}).flat()[0] || err.message);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const progressTone = (percent) => percent >= 100 ? 'bg-rose-500' : percent >= 80 ? 'bg-amber-400' : 'bg-emerald-500';
+
+    return (
+        <section className="card mb-6 p-5 sm:p-6">
+            <div className="mb-4">
+                <h2 className="font-display font-extrabold tracking-tight theme-text">Anggaran bulan ini</h2>
+                <p className="mt-1 text-xs theme-text-muted">{monthLabel(currentMonth)} · Selalu mengikuti bulan berjalan, tidak mengikuti filter di bawah.</p>
+            </div>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl accent-bg-soft p-4">
+                <div>
+                    <p className="text-xs font-semibold theme-text-secondary">Total terpakai dari total anggaran</p>
+                    <p className="mt-1 font-display text-xl font-extrabold tracking-tight theme-text">{formatRupiah(totalSpent)} <span className="text-sm font-bold theme-text-muted">dari {formatRupiah(totalBudget)}</span></p>
+                </div>
+                <p className={`font-display text-lg font-extrabold tracking-tight ${totalBudget > 0 && totalPercent >= 100 ? 'text-rose-600 dark:text-rose-400' : 'theme-text'}`}>{totalBudget > 0 ? `${totalPercent}%` : 'Belum ada anggaran'}</p>
+            </div>
+            <div className="space-y-5">
+                {expenseCategories.map((category) => {
+                    const budget = budgetFor(category);
+                    const spent = spentByCategory[category] || 0;
+                    const percent = budget ? Math.round((spent / budget.amount) * 100) : 0;
+                    const remaining = budget ? budget.amount - spent : 0;
+                    return (
+                        <div key={category}>
+                            <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
+                                <span className="text-sm font-bold theme-text">{category}</span>
+                                <span className="text-xs theme-text-muted">{formatRupiah(spent)} dari {budget ? formatRupiah(budget.amount) : 'Belum diatur'}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-500/10">
+                                    <div className={`h-full rounded-full transition-all ${progressTone(percent)}`} style={{ width: `${budget ? Math.min(100, percent) : 0}%` }} />
+                                </div>
+                                <span className={`w-11 shrink-0 text-right text-xs font-bold ${budget && percent >= 100 ? 'text-rose-600 dark:text-rose-400' : 'theme-text-secondary'}`}>{budget ? `${percent}%` : '—'}</span>
+                                <button type="button" onClick={() => openBudget(category)} className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold accent-text transition hover:opacity-80">{budget ? 'Ubah' : 'Atur anggaran'}</button>
+                            </div>
+                            <p className={`mt-1.5 text-xs ${budget && remaining < 0 ? 'font-semibold text-rose-600 dark:text-rose-400' : 'theme-text-muted'}`}>
+                                {budget ? (remaining >= 0 ? `Sisa ${formatRupiah(remaining)}` : `Lebih ${formatRupiah(-remaining)} dari anggaran`) : 'Atur anggaran untuk memantau pengeluaran kategori ini.'}
+                            </p>
+                        </div>
+                    );
+                })}
+            </div>
+
+            <Modal
+                isOpen={Boolean(editingCategory)}
+                onClose={() => setEditingCategory(null)}
+                title={`Atur anggaran ${editingCategory || ''}`}
+                description={`Batas pengeluaran ${editingCategory || ''} untuk ${monthLabel(currentMonth)}.`}
+                maxWidth="sm"
+            >
+                <form onSubmit={saveBudget} className="space-y-4">
+                    <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
+                        Anggaran (Rp)
+                        <input type="number" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                    </label>
+                    {error && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
+                    <div className="flex items-center justify-between gap-2 pt-2">
+                        {budgetFor(editingCategory) ? (
+                            <button type="button" disabled={isSaving} onClick={() => { const budget = budgetFor(editingCategory); setEditingCategory(null); onRequestDelete(budget.id, editingCategory); }} className="rounded-xl px-3 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400">Hapus anggaran</button>
+                        ) : <span />}
+                        <div className="flex gap-2">
+                            <button type="button" disabled={isSaving} onClick={() => setEditingCategory(null)} className="btn-ghost px-4 py-2.5 text-sm">Batal</button>
+                            <button type="submit" disabled={isSaving} className="btn-primary px-5 py-2.5 text-sm">{isSaving ? 'Menyimpan...' : 'Simpan'}</button>
+                        </div>
+                    </div>
+                </form>
+            </Modal>
+        </section>
     );
 }
 

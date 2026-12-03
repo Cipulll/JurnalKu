@@ -84,4 +84,6 @@ export const api = {
     createNote: (note) => request('/app-api/notes', { method: 'POST', body: note }),
     updateNote: (id, note) => request(`/app-api/notes/${id}`, { method: 'PATCH', body: note }),
     deleteNote: (id) => request(`/app-api/notes/${id}`, { method: 'DELETE' }),
+    saveBudget: (budget) => request('/app-api/budgets', { method: 'POST', body: budget }),
+    deleteBudget: (id) => request(`/app-api/budgets/${id}`, { method: 'DELETE' }),
 };
