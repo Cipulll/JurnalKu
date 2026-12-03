@@ -8,7 +8,7 @@
     <meta name="description" content="JurnalKu, ruang pribadi untuk mengelola tugas, keuangan, dan catatan harian.">
     <title>JurnalKu — Productivity & Finance Hub</title>
     <link rel="stylesheet" href="/build/assets/app-DVq--9y0.css">
-    <script type="module" src="/build/assets/app-CovLbNBo.js"></script>
+    <script type="module" src="/build/assets/app-DqZ6R3qt.js"></script>
 </head>
 <body>
     <div id="root"></div>
