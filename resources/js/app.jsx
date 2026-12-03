@@ -583,7 +583,7 @@ function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes,
                 <StatCard label="Sisa dana" value={formatRupiah(income - expenses)} icon={Wallet} tone="chip-accent" helper="Pemasukan dikurangi pengeluaran" />
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+            <section className="grid items-start gap-6 xl:grid-cols-[1.15fr_0.85fr]">
                 <div className="card p-5 sm:p-6">
                     <SectionHeading title="Fokus hari ini" helper={`${pendingTasks.length} tugas tertunda`} action="Semua tugas" onAction={() => setActivePage('tasks')} />
                     <div className="space-y-1">
@@ -651,7 +651,7 @@ function TasksPage({ tasks, onToggle, onRemove, onEdit, onAdd, onClearDone }) {
     return (
         <div>
             <PageIntro title="Daftar tugas" text="Kamu tidak harus menyelesaikan semuanya sekaligus." action="Tambah tugas" onAction={onAdd} />
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-6 lg:grid-cols-2">
                 <section className="card p-5 sm:p-6">
                     <div className="mb-3 flex items-center justify-between"><h2 className="font-display font-extrabold tracking-tight theme-text">Perlu dikerjakan</h2><span className="rounded-full px-2.5 py-1 text-xs font-bold accent-bg-soft accent-ink">{open.length}</span></div>
                     {open.length ? open.map((task) => <TaskRow key={task.id} task={task} onToggle={onToggle} onRemove={onRemove} onEdit={onEdit} />) : <EmptyState icon={CheckCircle2} text="Semua beres untuk sekarang. Nikmati jedanya." />}
@@ -876,7 +876,7 @@ function ReportsPage({ user, tasks, transactions, notes, budgets, goals }) {
     return (
         <div>
             <PageIntro title="Laporan keuangan" text="Angka hanya cerita—gunakan untuk melihat kebiasaan, bukan menghakimi diri." />
-            <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
+            <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_0.7fr]">
                 <section className="card p-5 sm:p-6">
                     <div className="mb-7"><h2 className="font-display font-extrabold tracking-tight theme-text">Arus uang</h2><p className="mt-1 text-xs theme-text-muted">Pemasukan dan pengeluaran enam bulan terakhir</p></div>
                     <div className="flex h-52 items-end justify-around gap-3 border-b pb-2 theme-border">
