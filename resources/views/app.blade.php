@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#fbf9f5">
     <meta name="description" content="JurnalKu, ruang pribadi untuk mengelola tugas, keuangan, dan catatan harian.">
     <title>JurnalKu — Productivity & Finance Hub</title>
-    <link rel="stylesheet" href="/build/assets/app-DVq--9y0.css">
+    <link rel="stylesheet" href="/build/assets/app-DVq--9yO.css">
     <script type="module" src="/build/assets/app-DqZ6R3qt.js"></script>
 </head>
 <body>
