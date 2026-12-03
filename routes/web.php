@@ -14,7 +14,7 @@ Route::middleware('guest')->group(function (): void {
 
 Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth');
 
-Route::prefix('api')->middleware('auth')->group(function (): void {
+Route::prefix('app-api')->middleware('auth')->group(function (): void {
     Route::get('/bootstrap', [JournalController::class, 'bootstrap'])->name('bootstrap');
     Route::post('/tasks', [JournalController::class, 'storeTask']);
     Route::patch('/tasks/{taskId}', [JournalController::class, 'updateTask'])->whereNumber('taskId');
