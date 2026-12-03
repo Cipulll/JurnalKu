@@ -59,7 +59,7 @@ function updateCsrfToken(response) {
 
 export const api = {
     request,
-    bootstrap: () => request('/api/bootstrap'),
+    bootstrap: () => request('/app-api/bootstrap'),
     login: async (credentials) => {
         const response = await request('/auth/login', { method: 'POST', body: credentials });
         updateCsrfToken(response);
@@ -75,11 +75,11 @@ export const api = {
         updateCsrfToken(response);
         return response;
     },
-    createTask: (task) => request('/api/tasks', { method: 'POST', body: task }),
-    updateTask: (id, task) => request(`/api/tasks/${id}`, { method: 'PATCH', body: task }),
-    deleteTask: (id) => request(`/api/tasks/${id}`, { method: 'DELETE' }),
-    createTransaction: (transaction) => request('/api/transactions', { method: 'POST', body: transaction }),
-    deleteTransaction: (id) => request(`/api/transactions/${id}`, { method: 'DELETE' }),
-    createNote: (note) => request('/api/notes', { method: 'POST', body: note }),
-    deleteNote: (id) => request(`/api/notes/${id}`, { method: 'DELETE' }),
+    createTask: (task) => request('/app-api/tasks', { method: 'POST', body: task }),
+    updateTask: (id, task) => request(`/app-api/tasks/${id}`, { method: 'PATCH', body: task }),
+    deleteTask: (id) => request(`/app-api/tasks/${id}`, { method: 'DELETE' }),
+    createTransaction: (transaction) => request('/app-api/transactions', { method: 'POST', body: transaction }),
+    deleteTransaction: (id) => request(`/app-api/transactions/${id}`, { method: 'DELETE' }),
+    createNote: (note) => request('/app-api/notes', { method: 'POST', body: note }),
+    deleteNote: (id) => request(`/app-api/notes/${id}`, { method: 'DELETE' }),
 };
