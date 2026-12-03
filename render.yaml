@@ -1,0 +1,59 @@
+# Render Blueprint for JurnalKu
+# See https://render.com/docs/blueprint-spec
+# Deploy: Render Dashboard > New > Blueprint > pilih repo Cipulll/JurnalKu
+# Catatan free tier (cek harga/limit terbaru di render.com):
+# - Web service free: 750 jam/bulan, 512 MB, spin down setelah 15 menit idle,
+#   bangun lagi sekitar semenit.
+# - Postgres free: habis setelah 30 hari. Untuk pemakaian jangka panjang,
+#   pindahkan DB ke Postgres gratis lain (mis. Neon / Supabase) dan set DB_URL
+#   di dashboard Render, atau upgrade DB di Render.
+services:
+  - type: web
+    name: jurnalku
+    env: docker
+    repo: https://github.com/Cipulll/JurnalKu.git
+    branch: main
+    plan: free
+    numInstances: 1
+    healthCheckPath: /
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: JurnalKu
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_LOCALE
+        value: id
+      - key: APP_FALLBACK_LOCALE
+        value: id
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: jurnalku-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: "120"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: LOG_CHANNEL
+        value: stack
+      - key: LOG_LEVEL
+        value: warning
+databases:
+  - name: jurnalku-db
+    databaseName: jurnalku
+    user: jurnalku
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []
