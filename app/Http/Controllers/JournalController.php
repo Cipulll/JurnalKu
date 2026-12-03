@@ -84,6 +84,28 @@ class JournalController extends Controller
         return response()->json($this->transactionPayload($transaction), 201);
     }
 
+    public function updateTransaction(Request $request, int $transactionId): JsonResponse
+    {
+        $transaction = $request->user()->transactions()->findOrFail($transactionId);
+        $data = $request->validate([
+            'title' => ['sometimes', 'required', 'string', 'max:160'],
+            'category' => ['sometimes', 'required', 'string', 'max:80'],
+            'amount' => ['sometimes', 'required', 'integer', 'min:1', 'max:999999999999'],
+            'type' => ['sometimes', 'required', Rule::in(['income', 'expense'])],
+            'date' => ['sometimes', 'required', 'date'],
+        ]);
+
+        $transaction->fill([
+            ...array_key_exists('title', $data) ? ['title' => $data['title']] : [],
+            ...array_key_exists('category', $data) ? ['category' => $data['category']] : [],
+            ...array_key_exists('amount', $data) ? ['amount' => $data['amount']] : [],
+            ...array_key_exists('type', $data) ? ['type' => $data['type']] : [],
+            ...array_key_exists('date', $data) ? ['date' => $data['date']] : [],
+        ])->save();
+
+        return response()->json($this->transactionPayload($transaction->refresh()));
+    }
+
     public function deleteTransaction(Request $request, int $transactionId): JsonResponse
     {
         $request->user()->transactions()->findOrFail($transactionId)->delete();
@@ -101,6 +123,24 @@ class JournalController extends Controller
         $entry = $request->user()->journalEntries()->create($data);
 
         return response()->json($this->notePayload($entry), 201);
+    }
+
+    public function updateNote(Request $request, int $noteId): JsonResponse
+    {
+        $entry = $request->user()->journalEntries()->findOrFail($noteId);
+        $data = $request->validate([
+            'title' => ['sometimes', 'required', 'string', 'max:160'],
+            'body' => ['sometimes', 'required', 'string', 'max:10000'],
+            'date' => ['sometimes', 'required', 'date'],
+        ]);
+
+        $entry->fill([
+            ...array_key_exists('title', $data) ? ['title' => $data['title']] : [],
+            ...array_key_exists('body', $data) ? ['body' => $data['body']] : [],
+            ...array_key_exists('date', $data) ? ['date' => $data['date']] : [],
+        ])->save();
+
+        return response()->json($this->notePayload($entry->refresh()));
     }
 
     public function deleteNote(Request $request, int $noteId): JsonResponse

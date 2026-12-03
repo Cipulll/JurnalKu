@@ -79,7 +79,9 @@ export const api = {
     updateTask: (id, task) => request(`/app-api/tasks/${id}`, { method: 'PATCH', body: task }),
     deleteTask: (id) => request(`/app-api/tasks/${id}`, { method: 'DELETE' }),
     createTransaction: (transaction) => request('/app-api/transactions', { method: 'POST', body: transaction }),
+    updateTransaction: (id, transaction) => request(`/app-api/transactions/${id}`, { method: 'PATCH', body: transaction }),
     deleteTransaction: (id) => request(`/app-api/transactions/${id}`, { method: 'DELETE' }),
     createNote: (note) => request('/app-api/notes', { method: 'POST', body: note }),
+    updateNote: (id, note) => request(`/app-api/notes/${id}`, { method: 'PATCH', body: note }),
     deleteNote: (id) => request(`/app-api/notes/${id}`, { method: 'DELETE' }),
 };

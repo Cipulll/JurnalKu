@@ -44,7 +44,6 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
                         </div>
                         <div>
                             <h1 className="font-display text-[19px] font-extrabold tracking-tight theme-text">Jurnal<span className="accent-text">Ku</span></h1>
-                            <p className="mt-0.5 text-[11px] theme-text-muted">Ruang kecil untuk bertumbuh</p>
                         </div>
                     </div>
                     <button type="button" aria-label="Tutup menu" onClick={() => setIsMobileOpen(false)} className="rounded-xl p-2 theme-text-muted theme-surface-hover lg:hidden">
@@ -61,8 +60,7 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
                     Tambah tugas
                 </button>
 
-                <p className="mb-2 mt-9 px-3 text-[10px] font-bold uppercase tracking-[0.18em] theme-text-muted">Menu utama</p>
-                <nav aria-label="Menu utama" className="space-y-1">
+                <nav aria-label="Menu utama" className="mt-6 space-y-1">
                     {navigationItems.map(({ id, label, icon: Icon }) => (
                         <button
                             key={id}

@@ -38,7 +38,7 @@ export const ThemeSelector = () => {
                     <div>
                         <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-amber-600">
                             <Sun className="h-3.5 w-3.5" />
-                            <span>Tema Terang & Hangat (Eye Comfort)</span>
+                            <span>Terang</span>
                         </div>
                         <div className="grid grid-cols-2 gap-2.5">
                             {themes.filter((t) => t.category === 'light').map((t) => {
@@ -52,7 +52,7 @@ export const ThemeSelector = () => {
                                             setIsOpen(false);
                                         }}
                                         className={cn(
-                                            'card-hover relative flex flex-col justify-between gap-2 rounded-2xl border p-3 text-left transition-all theme-surface theme-border',
+                                            'relative flex flex-col justify-between gap-2 rounded-2xl border p-3 text-left transition-all theme-surface theme-border',
                                             isSelected && 'theme-option-selected'
                                         )}
                                     >
@@ -77,7 +77,7 @@ export const ThemeSelector = () => {
                     <div className="border-t pt-4 theme-border">
                         <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-sky-500">
                             <Moon className="h-3.5 w-3.5" />
-                            <span>Tema Gelap / Dark Mode</span>
+                            <span>Gelap</span>
                         </div>
                         <div className="grid grid-cols-2 gap-2.5">
                             {themes.filter((t) => t.category === 'dark').map((t) => {
@@ -91,7 +91,7 @@ export const ThemeSelector = () => {
                                             setIsOpen(false);
                                         }}
                                         className={cn(
-                                            'card-hover relative flex flex-col justify-between gap-2 rounded-2xl border border-slate-700 bg-slate-900 p-3 text-left transition-all hover:border-slate-500',
+                                            'relative flex flex-col justify-between gap-2 rounded-2xl border border-slate-700 bg-slate-900 p-3 text-left transition-all hover:border-slate-500',
                                             isSelected && 'theme-option-selected'
                                         )}
                                     >
