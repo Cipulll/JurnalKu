@@ -11,6 +11,7 @@ class Task extends Model
         'title',
         'due_date',
         'is_completed',
+        'recurrence',
     ];
 
     protected function casts(): array

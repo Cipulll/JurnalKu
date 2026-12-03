@@ -1,10 +1,12 @@
 import React from 'react';
 import {
+    CalendarDays,
     CheckSquare,
     FileText,
     LayoutDashboard,
     LogOut,
     PieChart,
+    PiggyBank,
     Plus,
     Sparkles,
     Wallet,
@@ -16,7 +18,9 @@ const navigationItems = [
     { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
     { id: 'tasks', label: 'Tugas', icon: CheckSquare },
     { id: 'finance', label: 'Keuangan', icon: Wallet },
+    { id: 'savings', label: 'Tabungan', icon: PiggyBank },
     { id: 'notes', label: 'Catatan & Jurnal', icon: FileText },
+    { id: 'calendar', label: 'Kalender', icon: CalendarDays },
     { id: 'reports', label: 'Laporan', icon: PieChart },
 ];
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Budget;
 use App\Models\JournalEntry;
+use App\Models\SavingsGoal;
 use App\Models\Task;
 use App\Models\Transaction;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +31,8 @@ class JournalController extends Controller
                 ->map(fn (JournalEntry $entry) => $this->notePayload($entry)),
             'budgets' => $user->budgets()->orderBy('category')->get()
                 ->map(fn (Budget $budget) => $this->budgetPayload($budget)),
+            'goals' => $user->goals()->orderByDesc('created_at')->get()
+                ->map(fn (SavingsGoal $goal) => $this->goalPayload($goal)),
         ]);
     }
 
@@ -38,11 +41,13 @@ class JournalController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'date' => ['nullable', 'date'],
+            'recurrence' => ['nullable', Rule::in(['none', 'daily', 'weekly', 'monthly'])],
         ]);
         $task = $request->user()->tasks()->create([
             'title' => $data['title'],
             'due_date' => $data['date'] ?? null,
             'is_completed' => false,
+            'recurrence' => $data['recurrence'] ?? 'none',
         ]);
 
         return response()->json($this->taskPayload($task), 201);
@@ -51,19 +56,44 @@ class JournalController extends Controller
     public function updateTask(Request $request, int $taskId): JsonResponse
     {
         $task = $request->user()->tasks()->findOrFail($taskId);
+        $wasDone = $task->is_completed;
         $data = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:160'],
             'date' => ['sometimes', 'nullable', 'date'],
             'done' => ['sometimes', 'boolean'],
+            'recurrence' => ['sometimes', Rule::in(['none', 'daily', 'weekly', 'monthly'])],
         ]);
 
         $task->fill([
             ...array_key_exists('title', $data) ? ['title' => $data['title']] : [],
             ...array_key_exists('date', $data) ? ['due_date' => $data['date']] : [],
             ...array_key_exists('done', $data) ? ['is_completed' => $data['done']] : [],
+            ...array_key_exists('recurrence', $data) ? ['recurrence' => $data['recurrence']] : [],
         ])->save();
 
-        return response()->json($this->taskPayload($task->refresh()));
+        $task->refresh();
+        $payload = $this->taskPayload($task);
+
+        if (! $wasDone && $task->is_completed && $task->recurrence !== 'none') {
+            $base = $task->due_date ? $task->due_date->copy() : now()->startOfDay();
+            $nextDate = match ($task->recurrence) {
+                'daily' => $base->addDay(),
+                'weekly' => $base->addWeek(),
+                'monthly' => $base->addMonth(),
+                default => null,
+            };
+            if ($nextDate) {
+                $nextTask = $request->user()->tasks()->create([
+                    'title' => $task->title,
+                    'due_date' => $nextDate->format('Y-m-d'),
+                    'is_completed' => false,
+                    'recurrence' => $task->recurrence,
+                ]);
+                $payload['nextTask'] = $this->taskPayload($nextTask);
+            }
+        }
+
+        return response()->json($payload);
     }
 
     public function deleteTask(Request $request, int $taskId): JsonResponse
@@ -175,6 +205,50 @@ class JournalController extends Controller
         return response()->json([], 204);
     }
 
+    public function storeGoal(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:160'],
+            'target_amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
+            'target_date' => ['nullable', 'date'],
+        ]);
+        $goal = $request->user()->goals()->create([
+            'title' => $data['title'],
+            'target_amount' => $data['target_amount'],
+            'saved_amount' => 0,
+            'target_date' => $data['target_date'] ?? null,
+        ]);
+
+        return response()->json($this->goalPayload($goal), 201);
+    }
+
+    public function updateGoal(Request $request, int $goalId): JsonResponse
+    {
+        $goal = $request->user()->goals()->findOrFail($goalId);
+        $data = $request->validate([
+            'title' => ['sometimes', 'required', 'string', 'max:160'],
+            'target_amount' => ['sometimes', 'required', 'integer', 'min:1', 'max:999999999999'],
+            'saved_amount' => ['sometimes', 'required', 'integer', 'min:0', 'max:999999999999'],
+            'target_date' => ['sometimes', 'nullable', 'date'],
+        ]);
+
+        $goal->fill([
+            ...array_key_exists('title', $data) ? ['title' => $data['title']] : [],
+            ...array_key_exists('target_amount', $data) ? ['target_amount' => $data['target_amount']] : [],
+            ...array_key_exists('saved_amount', $data) ? ['saved_amount' => $data['saved_amount']] : [],
+            ...array_key_exists('target_date', $data) ? ['target_date' => $data['target_date']] : [],
+        ])->save();
+
+        return response()->json($this->goalPayload($goal->refresh()));
+    }
+
+    public function deleteGoal(Request $request, int $goalId): JsonResponse
+    {
+        $request->user()->goals()->findOrFail($goalId)->delete();
+
+        return response()->json([], 204);
+    }
+
     private function taskPayload(Task $task): array
     {
         return [
@@ -182,6 +256,7 @@ class JournalController extends Controller
             'title' => $task->title,
             'dueDate' => $task->due_date?->format('Y-m-d'),
             'done' => $task->is_completed,
+            'recurrence' => $task->recurrence ?? 'none',
         ];
     }
 
@@ -214,6 +289,17 @@ class JournalController extends Controller
             'category' => $budget->category,
             'month' => $budget->month,
             'amount' => $budget->amount,
+        ];
+    }
+
+    private function goalPayload(SavingsGoal $goal): array
+    {
+        return [
+            'id' => $goal->id,
+            'title' => $goal->title,
+            'targetAmount' => $goal->target_amount,
+            'savedAmount' => $goal->saved_amount,
+            'targetDate' => $goal->target_date?->format('Y-m-d'),
         ];
     }
 }

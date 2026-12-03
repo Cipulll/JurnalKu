@@ -31,4 +31,7 @@ Route::prefix('app-api')->middleware('auth')->group(function (): void {
     Route::patch('/notes/{noteId}', [JournalController::class, 'updateNote'])->whereNumber('noteId');
     Route::post('/budgets', [JournalController::class, 'storeBudget']);
     Route::delete('/budgets/{budgetId}', [JournalController::class, 'deleteBudget'])->whereNumber('budgetId');
+    Route::post('/goals', [JournalController::class, 'storeGoal']);
+    Route::patch('/goals/{goalId}', [JournalController::class, 'updateGoal'])->whereNumber('goalId');
+    Route::delete('/goals/{goalId}', [JournalController::class, 'deleteGoal'])->whereNumber('goalId');
 });
