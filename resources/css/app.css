@@ -58,37 +58,37 @@ button {
    selalu kohesif. ID tema & perilaku data-theme tidak berubah.
    ============================================================ */
 
-/* Pure Clean (terang, default sistem) */
+/* Pure Clean (terang, default sistem) — netral sejuk, putih bersih */
 :root {
-    --bg-main: #f6f7f5;
+    --bg-main: #f2f4f3;
     --bg-surface: #ffffff;
-    --bg-surface-hover: #eef1ed;
-    --bg-sidebar: #fbfcfa;
-    --border-color: #e3e8e2;
-    --text-primary: #14201a;
-    --text-secondary: #4b5b52;
-    --text-muted: #8fa096;
-    --accent: #059669;
-    --accent-strong: #047857;
+    --bg-surface-hover: #e9edeb;
+    --bg-sidebar: #f8f9f8;
+    --border-color: #dde3df;
+    --text-primary: #131a15;
+    --text-secondary: #47544d;
+    --text-muted: #5d6d65;
+    --accent: #047857;
+    --accent-strong: #065f46;
     --accent-soft: #e3f4ec;
     --accent-ink: #065f46;
-    --accent-ring: rgba(5, 150, 105, 0.16);
-    --grad-from: #059669;
+    --accent-ring: rgba(4, 120, 87, 0.16);
+    --grad-from: #047857;
     --grad-to: #0d9488;
-    --shadow-soft: 0 1px 2px rgba(20, 32, 26, 0.03), 0 6px 18px -12px rgba(20, 32, 26, 0.08);
-    --shadow-lift: 0 2px 4px rgba(20, 32, 26, 0.05), 0 16px 32px -12px rgba(20, 32, 26, 0.18);
+    --shadow-soft: 0 1px 2px rgba(19, 26, 21, 0.03), 0 6px 18px -12px rgba(19, 26, 21, 0.08);
+    --shadow-lift: 0 2px 4px rgba(19, 26, 21, 0.05), 0 16px 32px -12px rgba(19, 26, 21, 0.18);
 }
 
-/* Warm Paper / Cream */
+/* Warm Paper / Cream — krem hangat yang terasa */
 [data-theme="warm"] {
-    --bg-main: #faf8f2;
-    --bg-surface: #fffdf8;
-    --bg-surface-hover: #f3efe4;
-    --bg-sidebar: #fdfbf5;
-    --border-color: #e9e1cf;
+    --bg-main: #f7f1e3;
+    --bg-surface: #fffdf6;
+    --bg-surface-hover: #f1e9d5;
+    --bg-sidebar: #fbf6ea;
+    --border-color: #e5d9bd;
     --text-primary: #292524;
     --text-secondary: #57534e;
-    --text-muted: #a39e93;
+    --text-muted: #6e6452;
     --accent: #047857;
     --accent-strong: #065f46;
     --accent-soft: #ddf0e7;
@@ -100,37 +100,37 @@ button {
     --shadow-lift: 0 2px 4px rgba(41, 37, 36, 0.05), 0 16px 32px -12px rgba(41, 37, 36, 0.2);
 }
 
-/* Sage / Soft Mint */
+/* Sage / Soft Mint — hijau sage yang benar-benar terasa */
 [data-theme="sage"] {
-    --bg-main: #eff4f0;
-    --bg-surface: #ffffff;
-    --bg-surface-hover: #e4ede6;
-    --bg-sidebar: #f7faf7;
-    --border-color: #d7e2d9;
-    --text-primary: #1a2e22;
-    --text-secondary: #43584a;
-    --text-muted: #87a08f;
-    --accent: #059669;
-    --accent-strong: #047857;
+    --bg-main: #e8eee8;
+    --bg-surface: #f5f8f5;
+    --bg-surface-hover: #e2e9e2;
+    --bg-sidebar: #edf2ed;
+    --border-color: #c6d4c6;
+    --text-primary: #16261b;
+    --text-secondary: #3d5145;
+    --text-muted: #41604d;
+    --accent: #046c4e;
+    --accent-strong: #065f46;
     --accent-soft: #e0f2e8;
     --accent-ink: #065f46;
-    --accent-ring: rgba(5, 150, 105, 0.16);
-    --grad-from: #059669;
+    --accent-ring: rgba(4, 108, 78, 0.16);
+    --grad-from: #046c4e;
     --grad-to: #0d9488;
-    --shadow-soft: 0 1px 2px rgba(26, 46, 34, 0.03), 0 6px 18px -12px rgba(26, 46, 34, 0.08);
-    --shadow-lift: 0 2px 4px rgba(26, 46, 34, 0.05), 0 16px 32px -12px rgba(26, 46, 34, 0.18);
+    --shadow-soft: 0 1px 2px rgba(22, 38, 27, 0.03), 0 6px 18px -12px rgba(22, 38, 27, 0.08);
+    --shadow-lift: 0 2px 4px rgba(22, 38, 27, 0.05), 0 16px 32px -12px rgba(22, 38, 27, 0.18);
 }
 
-/* Lavender Soft */
+/* Lavender Soft — lilac lembut yang terlihat */
 [data-theme="lavender"] {
-    --bg-main: #f6f5fa;
-    --bg-surface: #ffffff;
-    --bg-surface-hover: #ede9f7;
-    --bg-sidebar: #fcfbfe;
-    --border-color: #e2dbf0;
-    --text-primary: #251c31;
-    --text-secondary: #574a6e;
-    --text-muted: #9989b6;
+    --bg-main: #eae5f7;
+    --bg-surface: #f8f6fd;
+    --bg-surface-hover: #e7e1f6;
+    --bg-sidebar: #f1edfb;
+    --border-color: #d3c8ea;
+    --text-primary: #221a33;
+    --text-secondary: #4c4468;
+    --text-muted: #635a82;
     --accent: #7c3aed;
     --accent-strong: #6d28d9;
     --accent-soft: #efe8fc;
@@ -138,20 +138,20 @@ button {
     --accent-ring: rgba(124, 58, 237, 0.16);
     --grad-from: #7c3aed;
     --grad-to: #9333ea;
-    --shadow-soft: 0 1px 2px rgba(37, 28, 49, 0.03), 0 6px 18px -12px rgba(37, 28, 49, 0.08);
-    --shadow-lift: 0 2px 4px rgba(37, 28, 49, 0.05), 0 16px 32px -12px rgba(37, 28, 49, 0.18);
+    --shadow-soft: 0 1px 2px rgba(34, 26, 51, 0.03), 0 6px 18px -12px rgba(34, 26, 51, 0.08);
+    --shadow-lift: 0 2px 4px rgba(34, 26, 51, 0.05), 0 16px 32px -12px rgba(34, 26, 51, 0.18);
 }
 
-/* Midnight Slate (gelap) */
+/* Midnight Slate (gelap) — biru-abu sejuk, tiga lapis jelas */
 [data-theme="dark-slate"] {
-    --bg-main: #0a0f1d;
-    --bg-surface: #111a2e;
-    --bg-surface-hover: #1a2540;
-    --bg-sidebar: #0d1526;
-    --border-color: #22304d;
+    --bg-main: #0b1120;
+    --bg-surface: #17233c;
+    --bg-surface-hover: #1f2d4d;
+    --bg-sidebar: #0f1729;
+    --border-color: #2b3c5e;
     --text-primary: #f1f5f9;
     --text-secondary: #c3cede;
-    --text-muted: #7c8aa5;
+    --text-muted: #8b98ad;
     --accent: #34d399;
     --accent-strong: #10b981;
     --accent-soft: rgba(52, 211, 153, 0.13);
@@ -163,16 +163,16 @@ button {
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
 }
 
-/* Deep Forest (gelap) */
+/* Deep Forest (gelap) — hijau hutan pekat */
 [data-theme="dark-forest"] {
-    --bg-main: #06130d;
-    --bg-surface: #0d2118;
-    --bg-surface-hover: #153527;
-    --bg-sidebar: #081a10;
-    --border-color: #1d4532;
+    --bg-main: #081a10;
+    --bg-surface: #123324;
+    --bg-surface-hover: #18422e;
+    --bg-sidebar: #0b2416;
+    --border-color: #26503a;
     --text-primary: #ecfdf5;
     --text-secondary: #b7e4cd;
-    --text-muted: #5f9377;
+    --text-muted: #7fae8d;
     --accent: #34d399;
     --accent-strong: #10b981;
     --accent-soft: rgba(52, 211, 153, 0.13);
@@ -184,16 +184,16 @@ button {
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
 }
 
-/* Jet Black OLED (gelap) */
+/* Jet Black OLED (gelap) — hitam murni, hemat daya */
 [data-theme="dark-oled"] {
     --bg-main: #000000;
-    --bg-surface: #121212;
-    --bg-surface-hover: #1e1e1f;
+    --bg-surface: #171717;
+    --bg-surface-hover: #232323;
     --bg-sidebar: #0a0a0a;
-    --border-color: #262628;
+    --border-color: #2c2c2e;
     --text-primary: #fafafa;
     --text-secondary: #d4d4d8;
-    --text-muted: #71717a;
+    --text-muted: #9a9aa2;
     --accent: #34d399;
     --accent-strong: #10b981;
     --accent-soft: rgba(52, 211, 153, 0.14);
@@ -404,17 +404,17 @@ input[type="date"].field {
 
 .chip-emerald {
     background-color: rgba(16, 185, 129, 0.12);
-    color: #059669;
+    color: #047857;
 }
 
 .chip-rose {
     background-color: rgba(244, 63, 94, 0.1);
-    color: #e11d48;
+    color: #be123c;
 }
 
 .chip-amber {
     background-color: rgba(245, 158, 11, 0.13);
-    color: #d97706;
+    color: #b45309;
 }
 
 .chip-violet {
