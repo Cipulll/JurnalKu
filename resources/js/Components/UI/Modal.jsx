@@ -34,41 +34,43 @@ export const Modal = ({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-6">
             {/* Backdrop */}
             <div
-                className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs transition-opacity"
+                className="animate-backdrop fixed inset-0 bg-slate-950/50 backdrop-blur-sm transition-opacity"
                 onClick={onClose}
             />
 
             {/* Modal Box */}
             <div
                 className={cn(
-                    'relative w-full theme-surface rounded-3xl shadow-xl border theme-border p-6 transition-all transform scale-100 z-10',
+                    'animate-modal relative z-10 w-full rounded-3xl border p-6 shadow-2xl theme-surface theme-border sm:p-7',
                     maxWidths[maxWidth] || maxWidths.md
                 )}
             >
                 {/* Header */}
                 {(title || showCloseButton) && (
-                    <div className="flex items-center justify-between pb-4 border-b theme-border mb-4">
+                    <div className="mb-5 flex items-start justify-between gap-4 border-b pb-5 theme-border">
                         <div>
                             {title && (
-                                <h3 className="text-lg font-bold theme-text tracking-tight">
+                                <h3 className="font-display text-xl font-extrabold tracking-tight theme-text">
                                     {title}
                                 </h3>
                             )}
                             {description && (
-                                <p className="text-xs theme-text-muted mt-0.5">
+                                <p className="mt-1 text-[13px] leading-relaxed theme-text-muted">
                                     {description}
                                 </p>
                             )}
                         </div>
                         {showCloseButton && (
                             <button
+                                type="button"
+                                aria-label="Tutup"
                                 onClick={onClose}
-                                className="p-1.5 rounded-xl theme-text-muted hover:theme-text theme-surface-hover transition-colors"
+                                className="shrink-0 rounded-xl p-2 theme-text-muted theme-surface-hover transition-colors"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="h-5 w-5" />
                             </button>
                         )}
                     </div>
