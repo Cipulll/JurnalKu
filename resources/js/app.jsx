@@ -631,8 +631,8 @@ function TransactionRow({ item, onRemove, onEdit }) {
             </div>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold theme-text">{item.title}</p><p className="mt-0.5 text-xs theme-text-muted">{item.category} · {formatDate(item.date, { day: 'numeric', month: 'short' })}</p></div>
             <span className={`whitespace-nowrap font-display text-sm font-extrabold tracking-tight ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'theme-text'}`}>{isIncome ? '+' : '−'}{formatRupiah(item.amount)}</span>
-            {onEdit && <button type="button" aria-label={`Ubah ${item.title}`} onClick={() => onEdit('transaction', item)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>}
-            {onRemove && <button type="button" aria-label={`Hapus ${item.title}`} onClick={() => onRemove(item.id)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-rose-500/10 hover:text-rose-500 focus-visible:opacity-100 group-hover:opacity-100"><Trash2 size={15} /></button>}
+            {onEdit && <button type="button" aria-label={`Ubah ${item.title}`} onClick={() => onEdit('transaction', item)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/10 hover:text-emerald-600"><Pencil size={15} /></button>}
+            {onRemove && <button type="button" aria-label={`Hapus ${item.title}`} onClick={() => onRemove(item.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
         </div>
     );
 }

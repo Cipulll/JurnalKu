@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="/build/assets/app-CXiGU7TU.css">
-    <script type="module" src="/build/assets/app-Dy0kaCHX.js"></script>
+    <script type="module" src="/build/assets/app-DOpZvy1Z.js"></script>
 </head>
 <body>
     <div id="root"></div>
