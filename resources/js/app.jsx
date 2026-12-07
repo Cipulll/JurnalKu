@@ -846,8 +846,8 @@ function NotesPage({ notes, onRemove, onEdit, onAdd }) {
                     <div className="mb-4 flex items-center justify-between">
                         <div className="icon-chip chip-accent h-10 w-10"><BookOpen size={18} /></div>
                         <div className="flex items-center gap-0.5">
-                            <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>
-                            <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemove(note.id)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-rose-500/10 hover:text-rose-500 focus-visible:opacity-100 group-hover:opacity-100"><Trash2 size={15} /></button>
+                            <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/10 hover:text-emerald-600"><Pencil size={15} /></button>
+                            <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemove(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                         </div>
                     </div>
                     <h2 className="font-display font-extrabold tracking-tight theme-text">{note.title}</h2><p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed theme-text-secondary">{note.body}</p><p className="mt-5 flex items-center gap-1.5 border-t pt-4 text-xs theme-text-muted theme-border"><Clock3 size={13} />{formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
@@ -1208,8 +1208,8 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                                                 <p className="mt-0.5 whitespace-pre-wrap text-sm leading-relaxed theme-text-secondary">{note.body}</p>
                                             </div>
                                             <div className="flex shrink-0 items-center gap-0.5">
-                                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>
-                                                <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemoveNote(note.id)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-rose-500/10 hover:text-rose-500 focus-visible:opacity-100 group-hover:opacity-100"><Trash2 size={15} /></button>
+                                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/10 hover:text-emerald-600"><Pencil size={15} /></button>
+                                                <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemoveNote(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                                             </div>
                                         </div>
                                     ))}
