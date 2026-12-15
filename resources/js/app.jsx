@@ -578,9 +578,9 @@ function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes,
             </section>
 
             <section className="grid gap-4 sm:grid-cols-3">
-                <StatCard label="Pemasukan bulan ini" value={formatRupiah(income)} icon={ArrowDownLeft} tone="chip-emerald" helper="Uang yang berhasil kamu kumpulkan" />
+                <StatCard label="Pemasukan bulan ini" value={formatRupiah(income)} icon={ArrowDownLeft} tone="chip-emerald" helper={`${monthLabel(currentMonth)} · mulai dari nol tiap awal bulan`} />
                 <StatCard label="Pengeluaran bulan ini" value={formatRupiah(expenses)} icon={ArrowUpRight} tone="chip-rose" helper="Tetap sadar, tanpa perlu menghakimi" />
-                <StatCard label="Sisa dana" value={formatRupiah(income - expenses)} icon={Wallet} tone="chip-accent" helper="Pemasukan dikurangi pengeluaran" />
+                <StatCard label="Sisa dana bulan ini" value={formatRupiah(income - expenses)} icon={Wallet} tone="chip-accent" helper="Pemasukan dikurangi pengeluaran bulan ini" />
             </section>
 
             <section className="grid items-start gap-6 xl:grid-cols-[1.15fr_0.85fr]">
@@ -675,42 +675,43 @@ function FinancePage({ transactions, budgets, onRemove, onEdit, onAdd, onSaveBud
     const [typeFilter, setTypeFilter] = useState('all');
     const [monthFilter, setMonthFilter] = useState(currentMonth);
     const [query, setQuery] = useState('');
-    const monthOptions = useMemo(() => [...new Set(transactions.map((item) => monthKey(item.date)))].sort().reverse(), [transactions]);
+    const monthOptions = useMemo(() => [...new Set([currentMonth, ...transactions.map((item) => monthKey(item.date))])].sort().reverse(), [transactions]);
     const filtered = transactions.filter((item) => {
         if (typeFilter !== 'all' && item.type !== typeFilter) return false;
-        if (monthFilter !== 'all' && monthKey(item.date) !== monthFilter) return false;
+        if (monthKey(item.date) !== monthFilter) return false;
         if (query.trim() && !item.title.toLowerCase().includes(query.trim().toLowerCase())) return false;
         return true;
     });
-    const totalIncome = filtered.filter((item) => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
-    const totalExpenses = filtered.filter((item) => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
-    const periodLabel = monthFilter === 'all' ? 'Semua bulan' : monthLabel(monthFilter);
-    const typeLabel = typeFilter === 'income' ? ' · Pemasukan' : typeFilter === 'expense' ? ' · Pengeluaran' : '';
-    const filterHelper = `${periodLabel}${typeLabel}`;
+    const monthTransactions = transactions.filter((item) => monthKey(item.date) === monthFilter);
+    const totalIncome = monthTransactions.filter((item) => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
+    const totalExpenses = monthTransactions.filter((item) => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
+    const isCurrentMonth = monthFilter === currentMonth;
+    const periodLabel = isCurrentMonth ? 'bulan ini' : monthLabel(monthFilter);
+    const filterHelper = isCurrentMonth ? `${monthLabel(monthFilter)} · mulai dari nol tiap awal bulan` : monthLabel(monthFilter);
     return (
         <div>
-            <PageIntro title="Catatan keuangan" text="Mencatat bukan berarti membatasi—ini cara memahami kebiasaanmu." action="Tambah transaksi" onAction={onAdd} />
+            <PageIntro title="Catatan keuangan" text="Otomatis mulai dari nol tiap awal bulan. Data bulan sebelumnya tidak dihapus—lihat lagi lewat pilihan bulan di bawah." action="Tambah transaksi" onAction={onAdd} />
             <div className="mb-6 grid gap-4 sm:grid-cols-3">
-                <StatCard label="Pemasukan periode ini" value={formatRupiah(totalIncome)} icon={ArrowDownLeft} tone="chip-emerald" helper={filterHelper} />
-                <StatCard label="Pengeluaran periode ini" value={formatRupiah(totalExpenses)} icon={ArrowUpRight} tone="chip-rose" helper={filterHelper} />
-                <StatCard label="Sisa dana periode ini" value={formatRupiah(totalIncome - totalExpenses)} icon={Wallet} tone="chip-accent" helper={filterHelper} />
+                <StatCard label={`Pemasukan ${periodLabel}`} value={formatRupiah(totalIncome)} icon={ArrowDownLeft} tone="chip-emerald" helper={filterHelper} />
+                <StatCard label={`Pengeluaran ${periodLabel}`} value={formatRupiah(totalExpenses)} icon={ArrowUpRight} tone="chip-rose" helper={filterHelper} />
+                <StatCard label={`Sisa dana ${periodLabel}`} value={formatRupiah(totalIncome - totalExpenses)} icon={Wallet} tone="chip-accent" helper={filterHelper} />
             </div>
             <BudgetSection transactions={transactions} budgets={budgets} onSave={onSaveBudget} onRequestDelete={onRequestDeleteBudget} />
             <div className="card p-5 sm:p-6">
-                <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display font-extrabold tracking-tight theme-text">Semua transaksi</h2><span className="rounded-full px-2.5 py-1 text-xs font-bold accent-bg-soft accent-ink">{filtered.length}</span></div>
+                <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display font-extrabold tracking-tight theme-text">Transaksi {periodLabel}</h2><span className="rounded-full px-2.5 py-1 text-xs font-bold accent-bg-soft accent-ink">{filtered.length}</span></div>
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                     <div className="flex rounded-xl border p-1 theme-border" role="group" aria-label="Filter jenis transaksi">
                         {[['all', 'Semua'], ['income', 'Masuk'], ['expense', 'Keluar']].map(([value, label]) => (
                             <button key={value} type="button" onClick={() => setTypeFilter(value)} className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${typeFilter === value ? 'accent-bg-soft accent-ink' : 'theme-text-muted theme-surface-hover'}`}>{label}</button>
                         ))}
                     </div>
-                    <select value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)} aria-label="Filter bulan" className="field field-auto px-3 py-2 text-sm font-normal">
-                        <option value="all">Semua bulan</option>
-                        {monthOptions.map((key) => <option key={key} value={key}>{monthLabel(key)}</option>)}
+                    <select value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)} aria-label="Pilih bulan" className="field field-auto px-3 py-2 text-sm font-normal">
+                        {monthOptions.map((key) => <option key={key} value={key}>{monthLabel(key)}{key === currentMonth ? ' (bulan ini)' : ''}</option>)}
                     </select>
+                    {!isCurrentMonth && <button type="button" onClick={() => setMonthFilter(currentMonth)} className="rounded-lg px-3 py-1.5 text-xs font-bold accent-bg-soft accent-ink transition">Kembali ke bulan ini</button>}
                     <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari judul transaksi..." aria-label="Cari transaksi" className="field field-flex px-3 py-2 text-sm font-normal" />
                 </div>
-                {filtered.length ? <div className="divide-y theme-border">{filtered.map((item) => <TransactionRow key={item.id} item={item} onRemove={onRemove} onEdit={onEdit} />)}</div> : <EmptyState icon={Wallet} text={transactions.length ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Belum ada transaksi. Catatan pertamamu bisa dimulai sekarang.'} />}
+                {filtered.length ? <div className="divide-y theme-border">{filtered.map((item) => <TransactionRow key={item.id} item={item} onRemove={onRemove} onEdit={onEdit} />)}</div> : <EmptyState icon={Wallet} text={monthTransactions.length ? 'Tidak ada transaksi yang cocok dengan filter.' : `Belum ada transaksi di ${monthLabel(monthFilter)}. Catatan keuangan mulai dari nol tiap awal bulan, dan bulan sebelumnya tetap bisa dilihat lewat pilihan bulan.`} />}
             </div>
         </div>
     );
