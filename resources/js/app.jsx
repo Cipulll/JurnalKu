@@ -616,8 +616,8 @@ function TaskRow({ task, onToggle, onRemove, onEdit }) {
                 <span className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:inline-flex"><Repeat size={11} />{recurrenceLabel(task.recurrence)}</span>
             )}
             <span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:block">{!task.dueDate ? 'Tanpa tenggat' : task.dueDate === dateKey(today) ? 'Hari ini' : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}</span>
-            {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-slate-500/10 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>}
-            {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-rose-500/10 hover:text-rose-500 focus-visible:opacity-100 group-hover:opacity-100"><Trash2 size={15} /></button>}
+            {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
+            {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
         </div>
     );
 }
@@ -1021,8 +1021,8 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                                 <div className="mb-4 flex items-start justify-between gap-2">
                                     <div className="icon-chip chip-accent h-10 w-10"><PiggyBank size={18} /></div>
                                     <div className="flex items-center gap-0.5">
-                                        <button type="button" aria-label={`Ubah target ${goal.title}`} onClick={() => openEdit(goal)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-slate-500/10 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>
-                                        <button type="button" aria-label={`Hapus target ${goal.title}`} onClick={() => onDeleteGoal(goal.id)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-rose-500/10 hover:text-rose-500 focus-visible:opacity-100 group-hover:opacity-100"><Trash2 size={15} /></button>
+                                        <button type="button" aria-label={`Ubah target ${goal.title}`} onClick={() => openEdit(goal)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
+                                        <button type="button" aria-label={`Hapus target ${goal.title}`} onClick={() => onDeleteGoal(goal.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                                     </div>
                                 </div>
                                 <h2 className="font-display font-extrabold tracking-tight theme-text">{goal.title}</h2>
