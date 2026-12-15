@@ -25,7 +25,7 @@ class AuthController extends Controller
             'password' => Hash::make($data['password']),
         ]);
 
-        Auth::login($user);
+        Auth::login($user, true);
         $request->session()->regenerate();
 
         return response()->json([
@@ -42,7 +42,9 @@ class AuthController extends Controller
         ]);
         $credentials['email'] = mb_strtolower($credentials['email']);
 
-        if (! Auth::attempt($credentials)) {
+        Auth::guard()->setRememberDuration(60 * 24 * 30);
+
+        if (! Auth::attempt($credentials, true)) {
             return response()->json([
                 'message' => 'Email atau kata sandi tidak cocok.',
                 'errors' => ['email' => ['Email atau kata sandi tidak cocok.']],

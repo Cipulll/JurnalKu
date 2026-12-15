@@ -36,7 +36,7 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
         )}
         <aside
             className={cn(
-                'theme-sidebar fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col justify-between border-r shadow-xl shadow-black/5 transition-transform duration-300 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0 lg:shadow-none',
+                'theme-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(272px,85vw)] flex-col justify-between border-r shadow-xl shadow-black/5 transition-transform duration-300 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0 lg:shadow-none',
                 isMobileOpen ? 'translate-x-0' : '-translate-x-full'
             )}
         >

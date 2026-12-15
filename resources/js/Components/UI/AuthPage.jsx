@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, CheckSquare, Sparkles, Wallet } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, CheckSquare, Eye, EyeOff, Sparkles, Wallet } from 'lucide-react';
 import { api } from '../../Services/api';
 
 const showcaseFeatures = [
@@ -13,6 +13,7 @@ export const AuthPage = ({ onAuthenticated }) => {
     const [form, setForm] = useState({ name: '', email: '', password: '', password_confirmation: '' });
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const isRegistering = mode === 'register';
 
     const submit = async (event) => {
@@ -102,8 +103,9 @@ export const AuthPage = ({ onAuthenticated }) => {
                         </label>
                         <label>
                             Kata sandi
+                            <span className="password-field">
                             <input
-                                type="password"
+                                type={showPassword ? 'text' : 'password'}
                                 autoComplete={isRegistering ? 'new-password' : 'current-password'}
                                 required
                                 minLength="8"
@@ -111,12 +113,17 @@ export const AuthPage = ({ onAuthenticated }) => {
                                 onChange={(event) => setForm({ ...form, password: event.target.value })}
                                 placeholder="Minimal 8 karakter"
                             />
+                                <button type="button" className="password-toggle" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>
+                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </span>
                         </label>
                         {isRegistering && (
                             <label>
                                 Ulangi kata sandi
+                                <span className="password-field">
                                 <input
-                                    type="password"
+                                    type={showPassword ? 'text' : 'password'}
                                     autoComplete="new-password"
                                     required
                                     minLength="8"
@@ -124,6 +131,10 @@ export const AuthPage = ({ onAuthenticated }) => {
                                     onChange={(event) => setForm({ ...form, password_confirmation: event.target.value })}
                                     placeholder="Ketik ulang kata sandi"
                                 />
+                                    <button type="button" className="password-toggle" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>
+                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
+                                </span>
                             </label>
                         )}
 

@@ -821,3 +821,99 @@ input[type="date"].field {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--text-muted);
 }
+
+/* ---------- Responsif HP & tombol lihat kata sandi ---------- */
+
+html,
+body {
+    overflow-x: clip;
+}
+
+body {
+    min-width: 0;
+}
+
+img,
+svg,
+video {
+    max-width: 100%;
+}
+
+main .grid > *,
+main .flex > * {
+    min-width: 0;
+}
+
+main svg {
+    flex-shrink: 0;
+}
+
+.card,
+.auth-card {
+    overflow-wrap: break-word;
+}
+
+.password-field {
+    position: relative;
+    display: block;
+}
+
+.password-field input {
+    padding-right: 46px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.password-toggle:hover {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+@media (max-width: 640px) {
+    /* 16px mencegah browser HP zoom otomatis saat input difokuskan */
+    input,
+    select,
+    textarea,
+    .auth-form input {
+        font-size: 16px;
+    }
+
+    .auth-page {
+        min-height: 100dvh;
+        padding: 20px 14px;
+    }
+
+    .auth-card {
+        padding: 22px 18px;
+        border-radius: 20px;
+    }
+
+    .auth-intro {
+        margin: 26px 0 20px;
+    }
+
+    .auth-intro h1 {
+        font-size: 24px;
+    }
+
+    .auth-privacy {
+        text-align: center;
+    }
+
+    main {
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+}

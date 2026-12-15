@@ -44,7 +44,7 @@ export const Modal = ({
             {/* Modal Box */}
             <div
                 className={cn(
-                    'animate-modal relative z-10 w-full rounded-3xl border p-6 shadow-2xl theme-surface theme-border sm:p-7',
+                    'animate-modal relative z-10 max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-3xl border p-5 shadow-2xl theme-surface theme-border sm:p-7',
                     maxWidths[maxWidth] || maxWidths.md
                 )}
             >
