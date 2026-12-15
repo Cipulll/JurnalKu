@@ -1,13 +1,25 @@
 import React from 'react';
-import { Menu } from 'lucide-react';
+import { CalendarDays, Menu } from 'lucide-react';
+import { formatDate } from '../../Services/formatters';
+import { ThemeSelector } from '../UI/ThemeSelector';
 
-// Bilah atas hanya untuk layar kecil: tombol menu + judul halaman.
-// Di desktop sidebar yang memegang navigasi, konten langsung mulai.
-export const Navbar = ({ title, onMenuClick }) => (
-    <header className="navbar sticky top-0 z-30 flex items-center gap-2 px-3 py-2 lg:hidden">
-        <button type="button" aria-label="Buka menu" onClick={onMenuClick} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md theme-text-secondary theme-surface-hover">
-            <Menu size={19} />
-        </button>
-        <h2 className="truncate text-sm font-semibold theme-text">{title}</h2>
+export const Navbar = ({ title, subtitle, onMenuClick }) => (
+    <header className="navbar sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+            <button type="button" aria-label="Buka menu" onClick={onMenuClick} className="shrink-0 rounded-xl p-2 theme-text-muted theme-surface-hover lg:hidden">
+                <Menu size={20} />
+            </button>
+            <div className="min-w-0">
+                <h2 className="truncate font-display text-lg font-extrabold leading-tight tracking-tight theme-text">{title}</h2>
+                {subtitle && <p className="hidden truncate text-xs theme-text-muted sm:block">{subtitle}</p>}
+            </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <ThemeSelector />
+            <div className="hidden items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold theme-border theme-surface theme-text-secondary md:flex">
+                <CalendarDays size={14} className="accent-text" />
+                {formatDate(new Date(), { day: 'numeric', month: 'short', year: 'numeric' })}
+            </div>
+        </div>
     </header>
 );

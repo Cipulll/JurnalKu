@@ -37,23 +37,23 @@ export const Modal = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-6">
             {/* Backdrop */}
             <div
-                className="animate-backdrop fixed inset-0 bg-black/40 transition-opacity"
+                className="animate-backdrop fixed inset-0 bg-slate-950/50 backdrop-blur-sm transition-opacity"
                 onClick={onClose}
             />
 
             {/* Modal Box */}
             <div
                 className={cn(
-                    'animate-modal relative z-10 w-full rounded-xl border p-6 shadow-[0_16px_48px_rgba(15,15,15,0.16)] theme-surface theme-border sm:p-7',
+                    'animate-modal relative z-10 w-full rounded-3xl border p-6 shadow-2xl theme-surface theme-border sm:p-7',
                     maxWidths[maxWidth] || maxWidths.md
                 )}
             >
                 {/* Header */}
                 {(title || showCloseButton) && (
-                    <div className="mb-5 flex items-start justify-between gap-4">
+                    <div className="mb-5 flex items-start justify-between gap-4 border-b pb-5 theme-border">
                         <div>
                             {title && (
-                                <h3 className="font-display text-lg font-bold tracking-tight theme-text">
+                                <h3 className="font-display text-xl font-extrabold tracking-tight theme-text">
                                     {title}
                                 </h3>
                             )}
@@ -68,7 +68,7 @@ export const Modal = ({
                                 type="button"
                                 aria-label="Tutup"
                                 onClick={onClose}
-                                className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md theme-text-muted theme-surface-hover transition-colors"
+                                className="shrink-0 rounded-xl p-2 theme-text-muted theme-surface-hover transition-colors"
                             >
                                 <X className="h-5 w-5" />
                             </button>

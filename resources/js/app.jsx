@@ -6,15 +6,17 @@ import {
     ArrowUpRight,
     BookOpen,
     CalendarDays,
-    Check,
     CheckCircle2,
     ChevronLeft,
     ChevronRight,
+    Circle,
+    Clock3,
     Download,
     Pencil,
     PiggyBank,
     Plus,
     Repeat,
+    Sparkles,
     Trash2,
     Wallet,
 } from 'lucide-react';
@@ -74,13 +76,8 @@ function NoteBody({ note, className = '' }) {
         const points = notePoints(note.body);
         if (points.length) {
             return (
-                <ul className={`space-y-1.5 text-sm leading-relaxed theme-text-secondary ${className}`}>
-                    {points.map((point, index) => (
-                        <li key={index} className="flex gap-2.5">
-                            <span aria-hidden="true" className="shrink-0 theme-text-muted">–</span>
-                            <span className="min-w-0">{point}</span>
-                        </li>
-                    ))}
+                <ul className={`list-disc space-y-1 pl-5 text-sm leading-relaxed theme-text-secondary ${className}`}>
+                    {points.map((point, index) => <li key={index}>{point}</li>)}
                 </ul>
             );
         }
@@ -378,7 +375,7 @@ function App() {
     const titles = pageInfo[activePage] || pageInfo.dashboard;
 
     if (isBootstrapping) {
-        return <div className="auth-loading"><p className="font-display text-2xl font-extrabold tracking-tight theme-text">JurnalKu<span className="theme-text-muted">.</span></p><p className="text-sm theme-text-muted">Memuat…</p></div>;
+        return <div className="auth-loading"><Sparkles size={24} className="accent-text" />Memuat JurnalKu...</div>;
     }
 
     if (bootstrapError) {
@@ -396,7 +393,7 @@ function App() {
 
     return (
         <div className="min-h-screen theme-app">
-            <div className="mx-auto flex min-h-screen max-w-[1440px]">
+            <div className="mx-auto flex min-h-screen max-w-[1600px]">
                 <Sidebar
                     activePage={activePage}
                     setActivePage={setActivePage}
@@ -407,9 +404,9 @@ function App() {
                     onLogout={logout}
                 />
                 <div className="min-w-0 flex-1">
-                    <Navbar title={titles[0]} onMenuClick={() => setIsMobileOpen(true)} />
-                    <main className="mx-auto w-full max-w-[860px] px-5 py-8 sm:px-10 sm:py-14">
-                        {requestError && <div role="alert" className="mb-6 flex items-start justify-between gap-3 rounded-lg border border-rose-300 bg-rose-500/[0.07] px-4 py-3 text-sm text-rose-800 dark:border-rose-500/40 dark:text-rose-200"><span>{requestError}</span><button type="button" aria-label="Tutup pesan" onClick={() => setRequestError('')}><span aria-hidden="true">×</span></button></div>}
+                    <Navbar title={titles[0]} subtitle={titles[1]} onMenuClick={() => setIsMobileOpen(true)} />
+                    <main className="mx-auto max-w-7xl p-4 sm:p-7 lg:p-9">
+                        {requestError && <div role="alert" className="mb-5 flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-200"><span>{requestError}</span><button type="button" aria-label="Tutup pesan" onClick={() => setRequestError('')}><span aria-hidden="true">×</span></button></div>}
                         <div key={activePage} className="animate-fade-up">
                         {activePage === 'dashboard' && (
                             <Dashboard
@@ -444,12 +441,12 @@ function App() {
             >
                 <form onSubmit={saveAction} className="space-y-4">
                     {modalAction === 'transaction' && (
-                        <div className="seg grid w-full grid-cols-2" role="group" aria-label="Jenis transaksi">
-                            <button type="button" aria-pressed={form.type === 'income'} onClick={() => setForm({ ...form, type: 'income', category: 'Gaji' })}>Pemasukan</button>
-                            <button type="button" aria-pressed={form.type === 'expense'} onClick={() => setForm({ ...form, type: 'expense', category: 'Makanan' })}>Pengeluaran</button>
+                        <div className="grid grid-cols-2 gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Jenis transaksi">
+                            <button type="button" onClick={() => setForm({ ...form, type: 'income', category: 'Gaji' })} className={`rounded-lg px-3 py-2 text-sm font-bold transition ${form.type === 'income' ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>Pemasukan</button>
+                            <button type="button" onClick={() => setForm({ ...form, type: 'expense', category: 'Makanan' })} className={`rounded-lg px-3 py-2 text-sm font-bold transition ${form.type === 'expense' ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>Pengeluaran</button>
                         </div>
                     )}
-                    <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                    <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         {modalAction === 'note' ? 'Judul catatan' : modalAction === 'task' ? 'Nama tugas' : 'Nama transaksi'}
                         <input
                             autoFocus
@@ -462,11 +459,11 @@ function App() {
                     </label>
                     {modalAction === 'transaction' && (
                         <div className="grid grid-cols-2 gap-3">
-                            <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                            <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                                 Jumlah (Rp)
                                 <input type="number" min="1" required value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                             </label>
-                            <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                            <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                                 Kategori
                                 <select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="field px-3 py-3 text-sm font-normal">
                                     {(form.type === 'income' ? incomeCategories : expenseCategories).map((category) => <option key={category}>{category}</option>)}
@@ -476,35 +473,35 @@ function App() {
                     )}
                     {modalAction === 'note' && (
                         <div className="space-y-1.5">
-                            <span className="block text-[13px] font-medium theme-text-secondary">Tipe catatan</span>
-                            <div className="seg grid w-full grid-cols-2" role="group" aria-label="Tipe catatan">
-                                <button type="button" aria-pressed={form.noteType !== 'points'} onClick={() => setForm({ ...form, noteType: 'text' })}>Kalimat biasa</button>
-                                <button type="button" aria-pressed={form.noteType === 'points'} onClick={() => setForm({ ...form, noteType: 'points' })}>Poin-poin</button>
+                            <span className="block text-xs font-semibold theme-text-secondary">Tipe catatan</span>
+                            <div className="grid grid-cols-2 gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Tipe catatan">
+                                <button type="button" aria-pressed={form.noteType !== 'points'} onClick={() => setForm({ ...form, noteType: 'text' })} className={`rounded-lg px-3 py-2 text-sm font-bold transition ${form.noteType !== 'points' ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>Kalimat biasa</button>
+                                <button type="button" aria-pressed={form.noteType === 'points'} onClick={() => setForm({ ...form, noteType: 'points' })} className={`rounded-lg px-3 py-2 text-sm font-bold transition ${form.noteType === 'points' ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>Poin-poin</button>
                             </div>
                         </div>
                     )}
                     {modalAction === 'note' && (
-                        <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                        <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                             Isi catatan
                             <textarea required rows="4" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} placeholder={form.noteType === 'points' ? 'Satu poin per baris, contoh:\n- Ban depan Honda Rp280.000\n- Sisa: oli gardan, kampas ganda' : 'Tulis dengan bebas...'} className="field resize-y px-3.5 py-3 text-sm font-normal" />
                             <span className="block text-[11px] font-normal theme-text-muted">{form.noteType === 'points' ? 'Setiap baris jadi satu poin. Tanda - atau • di awal baris boleh dipakai, boleh juga tidak.' : 'Tulis bebas seperti kalimat biasa.'}</span>
                         </label>
                     )}
                     {modalAction !== 'note' && (
-                        <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                        <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                             Tanggal
                             <input type="date" required value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} className="field px-3.5 py-3 text-sm font-normal" />
                         </label>
                     )}
                     {modalAction === 'task' && (
-                        <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                        <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                             Berulang
                             <select value={form.recurrence} onChange={(event) => setForm({ ...form, recurrence: event.target.value })} className="field px-3 py-3 text-sm font-normal">
                                 {recurrenceOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                             </select>
                         </label>
                     )}
-                    {formError && <p role="alert" className="rounded-lg bg-rose-500/[0.08] px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{formError}</p>}
+                    {formError && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{formError}</p>}
                     <div className="flex justify-end gap-2 pt-2">
                         <button type="button" disabled={isSaving} onClick={closeActionModal} className="btn-ghost px-4 py-2.5 text-sm">Batal</button>
                         <button type="submit" disabled={isSaving} className="btn-primary px-5 py-2.5 text-sm">{isSaving ? 'Menyimpan...' : editingItem ? 'Simpan perubahan' : 'Simpan'}</button>
@@ -521,7 +518,7 @@ function App() {
             >
                 <div className="flex justify-end gap-2">
                     <button type="button" disabled={isDeleting} onClick={() => setDeleteTarget(null)} className="btn-ghost px-4 py-2.5 text-sm">Batal</button>
-                    <button type="button" disabled={isDeleting} onClick={performDelete} className="rounded-lg bg-rose-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700 active:scale-[0.98] disabled:opacity-60">{isDeleting ? 'Menghapus...' : 'Hapus'}</button>
+                    <button type="button" disabled={isDeleting} onClick={performDelete} className="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700 active:scale-[0.98] disabled:opacity-60">{isDeleting ? 'Menghapus...' : 'Hapus'}</button>
                 </div>
             </Modal>
         </div>
@@ -543,36 +540,26 @@ function actionDescription(action, isEditing) {
 
 function SectionHeading({ title, helper, action, onAction }) {
     return (
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                <h3 className="text-[15px] font-semibold theme-text">{title}</h3>
-                {helper && <p className="text-[13px] theme-text-muted">{helper}</p>}
+        <div className="mb-5 flex items-end justify-between gap-3">
+            <div>
+                <h3 className="font-display text-lg font-extrabold tracking-tight theme-text">{title}</h3>
+                {helper && <p className="mt-0.5 text-xs theme-text-muted">{helper}</p>}
             </div>
-            {action && <button type="button" onClick={onAction} className="flex min-h-[36px] shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium theme-text-muted transition theme-surface-hover hover:text-[var(--text-primary)]">{action}<ArrowRight size={13} /></button>}
+            {action && <button type="button" onClick={onAction} className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold accent-text transition hover:opacity-80">{action}<ArrowRight size={14} /></button>}
         </div>
     );
 }
 
-/* Ringkasan uang ala buku besar: satu angka besar, lalu baris masuk/keluar
-   dipisah garis rambut — bukan tiga kartu statistik yang seragam. */
-function MoneySummary({ income, expenses, periodLabel, helper }) {
-    const balance = income - expenses;
+function StatCard({ label, value, icon: Icon, tone, helper }) {
     return (
-        <section aria-label={`Ringkasan keuangan ${periodLabel}`} className="rounded-lg px-5 py-5 sm:px-6" style={{ backgroundColor: 'var(--bg-soft)' }}>
-            <p className="text-[13px] font-medium theme-text-muted">Sisa dana · {periodLabel}</p>
-            <p className="tnum mt-1.5 font-display text-4xl font-bold leading-none tracking-tight theme-text">{formatRupiah(balance)}</p>
-            {helper && <p className="mt-2 text-[13px] theme-text-muted">{helper}</p>}
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t pt-4 theme-border">
-                <div>
-                    <p className="flex items-center gap-1.5 text-[13px] theme-text-muted"><ArrowDownLeft size={13} style={{ color: 'var(--income)' }} />Pemasukan</p>
-                    <p className="tnum mt-1 text-[15px] font-semibold" style={{ color: 'var(--income)' }}>{formatRupiah(income)}</p>
-                </div>
-                <div>
-                    <p className="flex items-center gap-1.5 text-[13px] theme-text-muted"><ArrowUpRight size={13} style={{ color: 'var(--expense)' }} />Pengeluaran</p>
-                    <p className="tnum mt-1 text-[15px] font-semibold theme-text">{formatRupiah(expenses)}</p>
-                </div>
+        <div className="card relative overflow-hidden p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+                <p className="text-[13px] font-semibold leading-snug theme-text-secondary">{label}</p>
+                <div className={`icon-chip h-11 w-11 ${tone}`}><Icon size={19} /></div>
             </div>
-        </section>
+            <p className="mt-3 font-display text-[26px] font-extrabold leading-none tracking-tight theme-text sm:text-[28px]">{value}</p>
+            <p className="mt-2 text-xs leading-relaxed theme-text-muted">{helper}</p>
+        </div>
     );
 }
 
@@ -580,56 +567,39 @@ function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes,
     const greeting = today.getHours() < 11 ? 'Selamat pagi' : today.getHours() < 15 ? 'Selamat siang' : today.getHours() < 18 ? 'Selamat sore' : 'Selamat malam';
 
     return (
-        <div className="space-y-12">
+        <div className="space-y-8">
             <section>
-                <p className="text-sm theme-text-muted">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                <h1 className="mt-1.5 font-display text-[32px] font-bold leading-tight tracking-tight theme-text">{greeting}.</h1>
-                <p className="mt-2 max-w-md text-[15px] leading-relaxed theme-text-muted">Pelan-pelan saja, pilih satu hal untuk dimulai hari ini.</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => onQuickAction('task')} className="btn-primary px-3.5 py-2 text-sm"><Plus size={15} strokeWidth={2.5} /> Tugas baru</button>
-                    <button type="button" onClick={() => onQuickAction('transaction')} className="btn-ghost px-3.5 py-2 text-sm">Catat transaksi</button>
-                    <button type="button" onClick={() => onQuickAction('note')} className="btn-ghost px-3.5 py-2 text-sm">Tulis catatan</button>
+                <h1 className="font-display text-2xl font-extrabold tracking-tight theme-text sm:text-[28px]">{greeting}</h1>
+                <p className="mt-1.5 text-sm leading-relaxed theme-text-muted">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Pelan-pelan saja, pilih satu hal untuk dimulai hari ini.</p>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                    <button type="button" onClick={() => onQuickAction('task')} className="btn-primary px-4 py-2.5 text-sm"><Plus size={16} strokeWidth={2.5} /> Tambah tugas</button>
+                    <button type="button" onClick={() => onQuickAction('transaction')} className="btn-ghost px-4 py-2.5 text-sm"><Wallet size={16} /> Catat transaksi</button>
                 </div>
             </section>
 
-            <MoneySummary income={income} expenses={expenses} periodLabel={monthLabel(currentMonth)} helper="Mulai dari nol tiap awal bulan." />
+            <section className="grid gap-4 sm:grid-cols-3">
+                <StatCard label="Pemasukan bulan ini" value={formatRupiah(income)} icon={ArrowDownLeft} tone="chip-emerald" helper={`${monthLabel(currentMonth)} · mulai dari nol tiap awal bulan`} />
+                <StatCard label="Pengeluaran bulan ini" value={formatRupiah(expenses)} icon={ArrowUpRight} tone="chip-rose" helper="Tetap sadar, tanpa perlu menghakimi" />
+                <StatCard label="Sisa dana bulan ini" value={formatRupiah(income - expenses)} icon={Wallet} tone="chip-accent" helper="Pemasukan dikurangi pengeluaran bulan ini" />
+            </section>
 
-            <section>
-                <SectionHeading title="Fokus hari ini" helper={`${pendingTasks.length} tugas tertunda`} action="Semua tugas" onAction={() => setActivePage('tasks')} />
-                {tasks.length ? (
-                    <div className="divide-y theme-border">
+            <section className="grid items-start gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+                <div className="card p-5 sm:p-6">
+                    <SectionHeading title="Fokus hari ini" helper={`${pendingTasks.length} tugas tertunda`} action="Semua tugas" onAction={() => setActivePage('tasks')} />
+                    <div className="space-y-1">
                         {tasks.slice(0, 4).map((task) => (
                             <TaskRow key={task.id} task={task} onToggle={toggleTask} onEdit={onEdit} />
                         ))}
+                        {tasks.length === 0 && <EmptyState icon={CheckCircle2} text="Belum ada tugas. Mulai dari satu hal kecil." />}
                     </div>
-                ) : <EmptyState icon={CheckCircle2} text="Belum ada tugas. Mulai dari satu hal kecil." />}
-            </section>
-
-            <section>
-                <SectionHeading title="Transaksi terakhir" action="Lihat semua" onAction={() => setActivePage('finance')} />
-                {transactions.length ? (
-                    <div className="divide-y theme-border">
+                </div>
+                <div className="card p-5 sm:p-6">
+                    <SectionHeading title="Transaksi terakhir" action="Lihat semua" onAction={() => setActivePage('finance')} />
+                    <div className="space-y-1">
                         {transactions.slice(0, 5).map((item) => <TransactionRow key={item.id} item={item} onEdit={onEdit} />)}
+                        {transactions.length === 0 && <EmptyState icon={Wallet} text="Belum ada transaksi yang dicatat." />}
                     </div>
-                ) : <EmptyState icon={Wallet} text="Belum ada transaksi yang dicatat." />}
-            </section>
-
-            <section>
-                <SectionHeading title="Catatan terakhir" action="Lihat semua" onAction={() => setActivePage('notes')} />
-                {notes.length ? (
-                    <div className="divide-y theme-border">
-                        {notes.slice(0, 3).map((note) => (
-                            <div key={note.id} className="flex items-start gap-3 px-2 py-3">
-                                <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-medium theme-text">{note.title}</p>
-                                    <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed theme-text-muted">{notePoints(note.body).join(' · ') || note.body}</p>
-                                </div>
-                                <span className="tnum shrink-0 pt-0.5 text-xs theme-text-muted">{formatDate(note.date, { day: 'numeric', month: 'short' })}</span>
-                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md theme-text-muted transition theme-surface-hover hover:text-[var(--text-primary)]"><Pencil size={15} /></button>
-                            </div>
-                        ))}
-                    </div>
-                ) : <EmptyState icon={BookOpen} text="Belum ada catatan. Sisihkan waktu sejenak untuk menulis." />}
+                </div>
             </section>
         </div>
     );
@@ -637,19 +607,17 @@ function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes,
 
 function TaskRow({ task, onToggle, onRemove, onEdit }) {
     return (
-        <div className="group flex items-center gap-1 rounded-md px-2 py-1.5 transition theme-surface-hover">
-            <button type="button" aria-label={task.done ? 'Tandai belum selesai' : 'Tandai selesai'} aria-pressed={task.done} onClick={() => onToggle(task.id)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
-                <span className={`flex h-[18px] w-[18px] items-center justify-center rounded-[4px] border transition ${task.done ? 'border-transparent' : 'theme-border'}`} style={task.done ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' } : { borderColor: 'var(--border-strong)' }}>
-                    {task.done && <Check size={13} strokeWidth={3} />}
-                </span>
+        <div className="group flex items-center gap-3 rounded-2xl px-2.5 py-3 transition theme-surface-hover">
+            <button type="button" aria-label={task.done ? 'Tandai belum selesai' : 'Tandai selesai'} onClick={() => onToggle(task.id)} className={`shrink-0 rounded-full transition ${task.done ? 'accent-text' : 'theme-text-muted'}`}>
+                {task.done ? <CheckCircle2 size={21} /> : <Circle size={21} />}
             </button>
-            <span className={`min-w-0 flex-1 text-[15px] leading-snug ${task.done ? 'theme-text-muted line-through' : 'theme-text'}`}>{task.title}</span>
+            <span className={`min-w-0 flex-1 text-sm ${task.done ? 'text-slate-400 line-through dark:text-slate-500' : 'font-medium theme-text'}`}>{task.title}</span>
             {task.recurrence && task.recurrence !== 'none' && (
-                <span className="hidden shrink-0 items-center gap-1 text-xs theme-text-muted sm:inline-flex"><Repeat size={11} />{recurrenceLabel(task.recurrence)}</span>
+                <span className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:inline-flex"><Repeat size={11} />{recurrenceLabel(task.recurrence)}</span>
             )}
-            <span className="tnum hidden shrink-0 text-[13px] theme-text-muted sm:block">{!task.dueDate ? 'Tanpa tenggat' : task.dueDate === dateKey(today) ? 'Hari ini' : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}</span>
-            {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md theme-text-muted transition hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"><Pencil size={15} /></button>}
-            {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md theme-text-muted transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
+            <span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:block">{!task.dueDate ? 'Tanpa tenggat' : task.dueDate === dateKey(today) ? 'Hari ini' : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}</span>
+            {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
+            {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
         </div>
     );
 }
@@ -657,37 +625,24 @@ function TaskRow({ task, onToggle, onRemove, onEdit }) {
 function TransactionRow({ item, onRemove, onEdit }) {
     const isIncome = item.type === 'income';
     return (
-        <div className="group flex items-center gap-2 rounded-md px-2 py-2 transition theme-surface-hover">
-            <span className="flex h-8 w-6 shrink-0 items-center justify-center" style={{ color: isIncome ? 'var(--income)' : 'var(--expense)' }}>
-                {isIncome ? <ArrowDownLeft size={15} /> : <ArrowUpRight size={15} />}
-            </span>
-            <div className="min-w-0 flex-1"><p className="truncate text-[15px] theme-text">{item.title}</p><p className="tnum mt-0.5 text-[13px] theme-text-muted">{item.category} · {formatDate(item.date, { day: 'numeric', month: 'short' })}</p></div>
-            <span className="tnum whitespace-nowrap text-sm font-semibold" style={{ color: isIncome ? 'var(--income)' : 'var(--text-primary)' }}>{isIncome ? '+' : '−'}{formatRupiah(item.amount)}</span>
-            {onEdit && <button type="button" aria-label={`Ubah ${item.title}`} onClick={() => onEdit('transaction', item)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md theme-text-muted transition hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"><Pencil size={15} /></button>}
-            {onRemove && <button type="button" aria-label={`Hapus ${item.title}`} onClick={() => onRemove(item.id)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md theme-text-muted transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
+        <div className="group flex items-center gap-3 rounded-2xl px-1 py-2 transition theme-surface-hover">
+            <div className={`icon-chip h-10 w-10 ${isIncome ? 'chip-emerald' : 'chip-rose'}`}>
+                {isIncome ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}
+            </div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold theme-text">{item.title}</p><p className="mt-0.5 text-xs theme-text-muted">{item.category} · {formatDate(item.date, { day: 'numeric', month: 'short' })}</p></div>
+            <span className={`whitespace-nowrap font-display text-sm font-extrabold tracking-tight ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'theme-text'}`}>{isIncome ? '+' : '−'}{formatRupiah(item.amount)}</span>
+            {onEdit && <button type="button" aria-label={`Ubah ${item.title}`} onClick={() => onEdit('transaction', item)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
+            {onRemove && <button type="button" aria-label={`Hapus ${item.title}`} onClick={() => onRemove(item.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
         </div>
     );
 }
 
 function EmptyState({ icon: Icon, text }) {
-    return (
-        <div className="flex items-center gap-2.5 rounded-lg px-4 py-4" style={{ backgroundColor: 'var(--bg-soft)' }}>
-            <Icon size={16} className="shrink-0 theme-text-muted" />
-            <p className="text-sm leading-relaxed theme-text-muted">{text}</p>
-        </div>
-    );
+    return <div className="flex flex-col items-center justify-center py-9 text-center"><Icon size={24} className="mb-2 theme-text-muted" /><p className="max-w-xs text-sm theme-text-muted">{text}</p></div>;
 }
 
 function PageIntro({ title, text, action, onAction }) {
-    return (
-        <div className="mb-10 flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-                <h1 className="font-display text-[32px] font-bold leading-tight tracking-tight theme-text">{title}</h1>
-                <p className="mt-2 max-w-lg text-[15px] leading-relaxed theme-text-muted">{text}</p>
-            </div>
-            {action && <button type="button" onClick={onAction} className="btn-primary mt-1.5 shrink-0 px-3.5 py-2 text-sm"><Plus size={15} strokeWidth={2.5} />{action}</button>}
-        </div>
-    );
+    return <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-[26px] font-extrabold tracking-tight theme-text sm:text-3xl">{title}</h1><p className="mt-1.5 max-w-lg text-sm leading-relaxed theme-text-muted">{text}</p></div>{action && <button type="button" onClick={onAction} className="btn-primary px-4 py-2.5 text-sm"><Plus size={16} strokeWidth={2.5} />{action}</button>}</div>;
 }
 
 function TasksPage({ tasks, onToggle, onRemove, onEdit, onAdd, onClearDone }) {
@@ -696,20 +651,20 @@ function TasksPage({ tasks, onToggle, onRemove, onEdit, onAdd, onClearDone }) {
     return (
         <div>
             <PageIntro title="Daftar tugas" text="Kamu tidak harus menyelesaikan semuanya sekaligus." action="Tambah tugas" onAction={onAdd} />
-            <div className="space-y-12">
-                <section>
-                    <div className="mb-1 flex items-baseline justify-between"><h2 className="text-[15px] font-semibold theme-text">Perlu dikerjakan</h2><span className="tnum text-sm font-bold theme-text-muted">{open.length}</span></div>
-                    {open.length ? <div className="divide-y theme-border">{open.map((task) => <TaskRow key={task.id} task={task} onToggle={onToggle} onRemove={onRemove} onEdit={onEdit} />)}</div> : <div className="mt-3"><EmptyState icon={CheckCircle2} text="Semua beres untuk sekarang. Nikmati jedanya." /></div>}
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+                <section className="card p-5 sm:p-6">
+                    <div className="mb-3 flex items-center justify-between"><h2 className="font-display font-extrabold tracking-tight theme-text">Perlu dikerjakan</h2><span className="rounded-full px-2.5 py-1 text-xs font-bold accent-bg-soft accent-ink">{open.length}</span></div>
+                    {open.length ? open.map((task) => <TaskRow key={task.id} task={task} onToggle={onToggle} onRemove={onRemove} onEdit={onEdit} />) : <EmptyState icon={CheckCircle2} text="Semua beres untuk sekarang. Nikmati jedanya." />}
                 </section>
-                <section>
-                    <div className="mb-1 flex items-baseline justify-between gap-2">
-                        <h2 className="text-[15px] font-semibold theme-text">Selesai</h2>
-                        <div className="flex items-baseline gap-3">
-                            {done.length > 0 && <button type="button" onClick={onClearDone} className="py-1 text-xs font-bold text-rose-600 underline decoration-rose-300 underline-offset-4 transition hover:decoration-current dark:text-rose-400">Hapus yang selesai</button>}
-                            <span className="tnum text-sm font-bold theme-text-muted">{done.length}</span>
+                <section className="card p-5 sm:p-6">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                        <h2 className="font-display font-extrabold tracking-tight theme-text">Selesai</h2>
+                        <div className="flex items-center gap-2">
+                            {done.length > 0 && <button type="button" onClick={onClearDone} className="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400">Hapus yang selesai</button>}
+                            <span className="rounded-full px-2.5 py-1 text-xs font-bold accent-bg-soft accent-ink">{done.length}</span>
                         </div>
                     </div>
-                    {done.length ? <div className="divide-y theme-border">{done.map((task) => <TaskRow key={task.id} task={task} onToggle={onToggle} onRemove={onRemove} onEdit={onEdit} />)}</div> : <div className="mt-3"><EmptyState icon={CheckCircle2} text="Tugas yang tuntas akan muncul di sini." /></div>}
+                    {done.length ? done.map((task) => <TaskRow key={task.id} task={task} onToggle={onToggle} onRemove={onRemove} onEdit={onEdit} />) : <EmptyState icon={CheckCircle2} text="Tugas yang tuntas akan muncul di sini." />}
                 </section>
             </div>
         </div>
@@ -736,25 +691,27 @@ function FinancePage({ transactions, budgets, onRemove, onEdit, onAdd, onSaveBud
     return (
         <div>
             <PageIntro title="Catatan keuangan" text="Otomatis mulai dari nol tiap awal bulan. Data bulan sebelumnya tidak dihapus—lihat lagi lewat pilihan bulan di bawah." action="Tambah transaksi" onAction={onAdd} />
-            <div className="mb-10">
-                <MoneySummary income={totalIncome} expenses={totalExpenses} periodLabel={periodLabel} helper={filterHelper} />
+            <div className="mb-6 grid gap-4 sm:grid-cols-3">
+                <StatCard label={`Pemasukan ${periodLabel}`} value={formatRupiah(totalIncome)} icon={ArrowDownLeft} tone="chip-emerald" helper={filterHelper} />
+                <StatCard label={`Pengeluaran ${periodLabel}`} value={formatRupiah(totalExpenses)} icon={ArrowUpRight} tone="chip-rose" helper={filterHelper} />
+                <StatCard label={`Sisa dana ${periodLabel}`} value={formatRupiah(totalIncome - totalExpenses)} icon={Wallet} tone="chip-accent" helper={filterHelper} />
             </div>
             <BudgetSection transactions={transactions} budgets={budgets} onSave={onSaveBudget} onRequestDelete={onRequestDeleteBudget} />
-            <div>
-                <div className="mb-3 flex items-baseline justify-between gap-3"><h2 className="text-[15px] font-semibold theme-text">Transaksi {periodLabel}</h2><span className="tnum text-sm font-bold theme-text-muted">{filtered.length}</span></div>
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <div className="seg" role="group" aria-label="Filter jenis transaksi">
+            <div className="card p-5 sm:p-6">
+                <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display font-extrabold tracking-tight theme-text">Transaksi {periodLabel}</h2><span className="rounded-full px-2.5 py-1 text-xs font-bold accent-bg-soft accent-ink">{filtered.length}</span></div>
+                <div className="mb-4 flex flex-wrap items-center gap-2">
+                    <div className="flex rounded-xl border p-1 theme-border" role="group" aria-label="Filter jenis transaksi">
                         {[['all', 'Semua'], ['income', 'Masuk'], ['expense', 'Keluar']].map(([value, label]) => (
-                            <button key={value} type="button" aria-pressed={typeFilter === value} onClick={() => setTypeFilter(value)}>{label}</button>
+                            <button key={value} type="button" onClick={() => setTypeFilter(value)} className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${typeFilter === value ? 'accent-bg-soft accent-ink' : 'theme-text-muted theme-surface-hover'}`}>{label}</button>
                         ))}
                     </div>
                     <select value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)} aria-label="Pilih bulan" className="field field-auto px-3 py-2 text-sm font-normal">
                         {monthOptions.map((key) => <option key={key} value={key}>{monthLabel(key)}{key === currentMonth ? ' (bulan ini)' : ''}</option>)}
                     </select>
-                    {!isCurrentMonth && <button type="button" onClick={() => setMonthFilter(currentMonth)} className="btn-ghost px-3 py-2 text-xs">Kembali ke bulan ini</button>}
+                    {!isCurrentMonth && <button type="button" onClick={() => setMonthFilter(currentMonth)} className="rounded-lg px-3 py-1.5 text-xs font-bold accent-bg-soft accent-ink transition">Kembali ke bulan ini</button>}
                     <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari judul transaksi..." aria-label="Cari transaksi" className="field field-flex px-3 py-2 text-sm font-normal" />
                 </div>
-                {filtered.length ? <div className="divide-y theme-border">{filtered.map((item) => <TransactionRow key={item.id} item={item} onRemove={onRemove} onEdit={onEdit} />)}</div> : <div className="mt-3"><EmptyState icon={Wallet} text={monthTransactions.length ? 'Tidak ada transaksi yang cocok dengan filter.' : `Belum ada transaksi di ${monthLabel(monthFilter)}. Catatan keuangan mulai dari nol tiap awal bulan, dan bulan sebelumnya tetap bisa dilihat lewat pilihan bulan.`} /></div>}
+                {filtered.length ? <div className="divide-y theme-border">{filtered.map((item) => <TransactionRow key={item.id} item={item} onRemove={onRemove} onEdit={onEdit} />)}</div> : <EmptyState icon={Wallet} text={monthTransactions.length ? 'Tidak ada transaksi yang cocok dengan filter.' : `Belum ada transaksi di ${monthLabel(monthFilter)}. Catatan keuangan mulai dari nol tiap awal bulan, dan bulan sebelumnya tetap bisa dilihat lewat pilihan bulan.`} />}
             </div>
         </div>
     );
@@ -802,20 +759,20 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
         }
     };
 
-    const progressTone = (percent) => percent >= 100 ? 'bg-rose-500' : percent >= 80 ? 'bg-amber-400' : 'bar-accent';
+    const progressTone = (percent) => percent >= 100 ? 'bg-rose-500' : percent >= 80 ? 'bg-amber-400' : 'bg-emerald-500';
 
     return (
-        <section className="mb-10">
-            <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-[15px] font-semibold theme-text">Anggaran bulan ini</h2>
-                <p className="text-xs theme-text-muted">{monthLabel(currentMonth)} · selalu bulan berjalan</p>
+        <section className="card mb-6 p-5 sm:p-6">
+            <div className="mb-4">
+                <h2 className="font-display font-extrabold tracking-tight theme-text">Anggaran bulan ini</h2>
+                <p className="mt-1 text-xs theme-text-muted">{monthLabel(currentMonth)} · Selalu mengikuti bulan berjalan, tidak mengikuti filter di bawah.</p>
             </div>
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-3 rounded-lg px-5 py-4" style={{ backgroundColor: 'var(--bg-soft)' }}>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl accent-bg-soft p-4">
                 <div>
-                    <p className="eyebrow">Terpakai dari total anggaran</p>
-                    <p className="tnum mt-1.5 text-[22px] font-bold tracking-tight theme-text">{formatRupiah(totalSpent)} <span className="text-sm font-bold theme-text-muted">dari {formatRupiah(totalBudget)}</span></p>
+                    <p className="text-xs font-semibold theme-text-secondary">Total terpakai dari total anggaran</p>
+                    <p className="mt-1 font-display text-xl font-extrabold tracking-tight theme-text">{formatRupiah(totalSpent)} <span className="text-sm font-bold theme-text-muted">dari {formatRupiah(totalBudget)}</span></p>
                 </div>
-                <p className={`tnum text-lg font-semibold ${totalBudget > 0 && totalPercent >= 100 ? 'text-rose-600 dark:text-rose-400' : 'theme-text'}`}>{totalBudget > 0 ? `${totalPercent}%` : 'Belum ada anggaran'}</p>
+                <p className={`font-display text-lg font-extrabold tracking-tight ${totalBudget > 0 && totalPercent >= 100 ? 'text-rose-600 dark:text-rose-400' : 'theme-text'}`}>{totalBudget > 0 ? `${totalPercent}%` : 'Belum ada anggaran'}</p>
             </div>
             <div className="space-y-5">
                 {expenseCategories.map((category) => {
@@ -827,14 +784,14 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
                         <div key={category}>
                             <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
                                 <span className="text-sm font-bold theme-text">{category}</span>
-                                <span className="tnum text-xs theme-text-muted">{formatRupiah(spent)} dari {budget ? formatRupiah(budget.amount) : 'Belum diatur'}</span>
+                                <span className="text-xs theme-text-muted">{formatRupiah(spent)} dari {budget ? formatRupiah(budget.amount) : 'Belum diatur'}</span>
                             </div>
                             <div className="flex items-center gap-3">
-                                <div className="h-1 flex-1 overflow-hidden rounded-[2px] bg-slate-500/15">
-                                    <div className={`h-full rounded-[2px] transition-all ${progressTone(percent)}`} style={{ width: `${budget ? Math.min(100, percent) : 0}%` }} />
+                                <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-500/10">
+                                    <div className={`h-full rounded-full transition-all ${progressTone(percent)}`} style={{ width: `${budget ? Math.min(100, percent) : 0}%` }} />
                                 </div>
-                                <span className={`tnum w-11 shrink-0 text-right text-xs font-bold ${budget && percent >= 100 ? 'text-rose-600 dark:text-rose-400' : 'theme-text-secondary'}`}>{budget ? `${percent}%` : '—'}</span>
-                                <button type="button" onClick={() => openBudget(category)} className="shrink-0 py-1 text-xs font-bold theme-text underline decoration-[var(--border-strong)] underline-offset-4 transition hover:decoration-current">{budget ? 'Ubah' : 'Atur anggaran'}</button>
+                                <span className={`w-11 shrink-0 text-right text-xs font-bold ${budget && percent >= 100 ? 'text-rose-600 dark:text-rose-400' : 'theme-text-secondary'}`}>{budget ? `${percent}%` : '—'}</span>
+                                <button type="button" onClick={() => openBudget(category)} className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold accent-text transition hover:opacity-80">{budget ? 'Ubah' : 'Atur anggaran'}</button>
                             </div>
                             <p className={`mt-1.5 text-xs ${budget && remaining < 0 ? 'font-semibold text-rose-600 dark:text-rose-400' : 'theme-text-muted'}`}>
                                 {budget ? (remaining >= 0 ? `Sisa ${formatRupiah(remaining)}` : `Lebih ${formatRupiah(-remaining)} dari anggaran`) : 'Atur anggaran untuk memantau pengeluaran kategori ini.'}
@@ -852,14 +809,14 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
                 maxWidth="sm"
             >
                 <form onSubmit={saveBudget} className="space-y-4">
-                    <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                    <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Anggaran (Rp)
                         <input type="number" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
                     {error && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
                     <div className="flex items-center justify-between gap-2 pt-2">
                         {budgetFor(editingCategory) ? (
-                            <button type="button" disabled={isSaving} onClick={() => { const budget = budgetFor(editingCategory); setEditingCategory(null); onRequestDelete(budget.id, editingCategory); }} className="rounded-lg px-3 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400">Hapus anggaran</button>
+                            <button type="button" disabled={isSaving} onClick={() => { const budget = budgetFor(editingCategory); setEditingCategory(null); onRequestDelete(budget.id, editingCategory); }} className="rounded-xl px-3 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400">Hapus anggaran</button>
                         ) : <span />}
                         <div className="flex gap-2">
                             <button type="button" disabled={isSaving} onClick={() => setEditingCategory(null)} className="btn-ghost px-4 py-2.5 text-sm">Batal</button>
@@ -883,25 +840,28 @@ function NotesPage({ notes, onRemove, onEdit, onAdd }) {
     return (
         <div>
             <PageIntro title="Catatan" text="Tidak perlu sempurna. Tulis saja apa yang sedang ada di pikiran." action="Tulis catatan" onAction={onAdd} />
-            <div className="seg mb-6" role="group" aria-label="Filter tipe catatan">
+            <div className="mb-5 inline-flex gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Filter tipe catatan">
                 {tabs.map((tab) => (
-                    <button key={tab.value} type="button" aria-pressed={filter === tab.value} onClick={() => setFilter(tab.value)}>{tab.label}</button>
+                    <button key={tab.value} type="button" aria-pressed={filter === tab.value} onClick={() => setFilter(tab.value)} className={`rounded-lg px-3.5 py-1.5 text-sm font-bold transition ${filter === tab.value ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>{tab.label}</button>
                 ))}
             </div>
-            {filtered.length ? <div className="grid items-start gap-4 sm:grid-cols-2">{filtered.map((note) => (
-                <article key={note.id} className="card group relative p-5">
-                    <div className="mb-3 flex items-start justify-between gap-2">
-                        <span className="eyebrow pt-2">{(note.noteType || 'text') === 'points' ? 'Poin' : 'Kalimat'}</span>
-                        <div className="-mr-2 flex items-center">
-                            <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted transition theme-surface-hover hover:text-[var(--text-primary)]"><Pencil size={15} /></button>
-                            <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemove(note.id)} className="flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
+            {filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{filtered.map((note) => (
+                <article key={note.id} className="card group relative p-5 sm:p-6">
+                    <div className="mb-4 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <div className="icon-chip chip-accent h-10 w-10"><BookOpen size={18} /></div>
+                            <span className="rounded-full px-2.5 py-1 text-[11px] font-bold accent-bg-soft accent-ink">{(note.noteType || 'text') === 'points' ? 'Poin' : 'Kalimat'}</span>
+                        </div>
+                        <div className="flex items-center gap-0.5">
+                            <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
+                            <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemove(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                         </div>
                     </div>
-                    <h2 className="text-base font-semibold leading-snug theme-text">{note.title}</h2>
-                    <NoteBody note={note} className="mt-2.5" />
-                    <p className="tnum mt-5 border-t pt-3.5 text-xs theme-text-muted theme-border">{formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    <h2 className="font-display font-extrabold tracking-tight theme-text">{note.title}</h2>
+                    <NoteBody note={note} className="mt-2" />
+                    <p className="mt-5 flex items-center gap-1.5 border-t pt-4 text-xs theme-text-muted theme-border"><Clock3 size={13} />{formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                 </article>
-            ))}</div> : <EmptyState icon={BookOpen} text={notes.length ? 'Tidak ada catatan dengan tipe ini.' : 'Belum ada catatan. Sisihkan waktu sejenak untuk menulis.'} />}
+            ))}</div> : <div className="card p-10"><EmptyState icon={BookOpen} text={notes.length ? 'Tidak ada catatan dengan tipe ini.' : 'Belum ada catatan. Sisihkan waktu sejenak untuk menulis.'} /></div>}
         </div>
     );
 }
@@ -925,25 +885,25 @@ function ReportsPage({ user, tasks, transactions, notes, budgets, goals }) {
     return (
         <div>
             <PageIntro title="Laporan keuangan" text="Angka hanya cerita—gunakan untuk melihat kebiasaan, bukan menghakimi diri." />
-            <div className="space-y-12">
-                <section>
-                    <div className="mb-6"><h2 className="text-[15px] font-semibold theme-text">Arus uang</h2><p className="mt-1 text-xs theme-text-muted">Pemasukan dan pengeluaran enam bulan terakhir</p></div>
+            <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_0.7fr]">
+                <section className="card p-5 sm:p-6">
+                    <div className="mb-7"><h2 className="font-display font-extrabold tracking-tight theme-text">Arus uang</h2><p className="mt-1 text-xs theme-text-muted">Pemasukan dan pengeluaran enam bulan terakhir</p></div>
                     <div className="flex h-52 items-end justify-around gap-3 border-b pb-2 theme-border">
                         {monthly.map((item) => <div key={item.label} className="flex h-full flex-1 items-end justify-center gap-1.5">
-                            <div title={`Pemasukan ${formatRupiah(item.income)}`} className="w-4 rounded-t-[2px] transition-all sm:w-7" style={{ height: `${Math.max(item.income ? 8 : 2, (item.income / maxValue) * 100)}%`, backgroundColor: 'var(--income)' }} />
-                            <div title={`Pengeluaran ${formatRupiah(item.expenses)}`} className="w-4 rounded-t-[2px] transition-all sm:w-7" style={{ height: `${Math.max(item.expenses ? 8 : 2, (item.expenses / maxValue) * 100)}%`, backgroundColor: 'var(--expense)', opacity: 0.75 }} />
+                            <div title={`Pemasukan ${formatRupiah(item.income)}`} className="w-4 rounded-t-lg bg-emerald-500/90 transition-all hover:bg-emerald-500 sm:w-7" style={{ height: `${Math.max(item.income ? 8 : 2, (item.income / maxValue) * 100)}%` }} />
+                            <div title={`Pengeluaran ${formatRupiah(item.expenses)}`} className="w-4 rounded-t-lg bg-rose-400/90 transition-all hover:bg-rose-400 sm:w-7" style={{ height: `${Math.max(item.expenses ? 8 : 2, (item.expenses / maxValue) * 100)}%` }} />
                         </div>)}
                     </div>
                     <div className="mt-3 flex justify-around">{monthly.map((item, index) => <span key={`${item.label}-${index}`} className="flex-1 text-center text-xs theme-text-muted">{item.label}</span>)}</div>
-                    <div className="mt-5 flex gap-5 text-xs theme-text-secondary"><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: 'var(--income)' }} />Pemasukan</span><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: 'var(--expense)', opacity: 0.75 }} />Pengeluaran</span></div>
+                    <div className="mt-5 flex justify-center gap-5 text-xs theme-text-secondary"><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />Pemasukan</span><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />Pengeluaran</span></div>
                 </section>
-                <section>
-                    <h2 className="text-[15px] font-semibold theme-text">Pengeluaran per kategori</h2><p className="mb-5 mt-1 text-xs theme-text-muted">Dari semua transaksi yang dicatat</p>
-                    {categoryEntries.length ? <div className="space-y-4">{categoryEntries.map(([category, amount], index) => <div key={category}><div className="mb-1.5 flex justify-between gap-2 text-xs"><span className="font-semibold theme-text">{category}</span><span className="tnum font-display font-bold theme-text-secondary">{formatRupiah(amount)}</span></div><div className="h-1 overflow-hidden rounded-[2px] bg-slate-500/15"><div className={`h-full rounded-[2px] ${['bar-1', 'bar-2', 'bar-4', 'bar-3'][index % 4]}`} style={{ width: `${Math.max(4, (amount / Math.max(...categoryEntries.map(([, value]) => value))) * 100)}%` }} /></div></div>)}</div> : <EmptyState icon={Wallet} text="Kategori pengeluaranmu akan muncul setelah ada transaksi." />}
+                <section className="card p-5 sm:p-6">
+                    <h2 className="font-display font-extrabold tracking-tight theme-text">Pengeluaran per kategori</h2><p className="mb-5 mt-1 text-xs theme-text-muted">Dari semua transaksi yang dicatat</p>
+                    {categoryEntries.length ? <div className="space-y-4">{categoryEntries.map(([category, amount], index) => <div key={category}><div className="mb-1.5 flex justify-between gap-2 text-xs"><span className="font-semibold theme-text">{category}</span><span className="font-display font-bold theme-text-secondary">{formatRupiah(amount)}</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-500/10"><div className={`h-full rounded-full ${['bar-1', 'bar-2', 'bar-4', 'bar-3'][index % 4]}`} style={{ width: `${Math.max(4, (amount / Math.max(...categoryEntries.map(([, value]) => value))) * 100)}%` }} /></div></div>)}</div> : <EmptyState icon={Wallet} text="Kategori pengeluaranmu akan muncul setelah ada transaksi." />}
                 </section>
             </div>
-            <section className="mt-12">
-                <h2 className="text-[15px] font-semibold theme-text">Ekspor data</h2>
+            <section className="card mt-6 p-5 sm:p-6">
+                <h2 className="font-display font-extrabold tracking-tight theme-text">Ekspor data</h2>
                 <p className="mt-1 text-xs theme-text-muted">Unduh salinan datamu kapan saja. File tersimpan di perangkatmu.</p>
                 <div className="mt-4 flex flex-wrap gap-2.5">
                     <button
@@ -1052,25 +1012,24 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
         <div>
             <PageIntro title="Tabungan" text="Kumpulkan sedikit demi sedikit untuk hal besar." action="Tambah target" onAction={openCreate} />
             {goals.length ? (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {goals.map((goal) => {
                         const percent = goal.targetAmount > 0 ? Math.round((goal.savedAmount / goal.targetAmount) * 100) : 0;
                         const reached = goal.savedAmount >= goal.targetAmount;
                         return (
-                            <article key={goal.id} className="card group relative p-5">
-                                <div className="mb-2 flex items-start justify-between gap-2">
-                                    <span className="tnum pt-2 text-sm font-medium theme-text-muted">{percent}%</span>
-                                    <div className="-mr-2 flex items-center">
-                                        <button type="button" aria-label={`Ubah target ${goal.title}`} onClick={() => openEdit(goal)} className="flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted transition theme-surface-hover hover:text-[var(--text-primary)]"><Pencil size={15} /></button>
-                                        <button type="button" aria-label={`Hapus target ${goal.title}`} onClick={() => onDeleteGoal(goal.id)} className="flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
+                            <article key={goal.id} className="card group relative p-5 sm:p-6">
+                                <div className="mb-4 flex items-start justify-between gap-2">
+                                    <div className="icon-chip chip-accent h-10 w-10"><PiggyBank size={18} /></div>
+                                    <div className="flex items-center gap-0.5">
+                                        <button type="button" aria-label={`Ubah target ${goal.title}`} onClick={() => openEdit(goal)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
+                                        <button type="button" aria-label={`Hapus target ${goal.title}`} onClick={() => onDeleteGoal(goal.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                                     </div>
                                 </div>
-                                <h2 className="text-base font-semibold leading-snug theme-text">{goal.title}</h2>
-                                {goal.targetDate && <p className="tnum mt-1 text-xs theme-text-muted">Target {formatDate(goal.targetDate, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
-                                <p className="tnum mt-4 text-2xl font-bold leading-none tracking-tight theme-text">{formatRupiah(goal.savedAmount)}</p>
-                                <p className="tnum mt-1.5 text-xs theme-text-muted">dari {formatRupiah(goal.targetAmount)}</p>
-                                <div className="mt-4 h-1 overflow-hidden rounded-[2px] bg-slate-500/15">
-                                    <div className="bar-accent h-full rounded-[2px] transition-all" style={{ width: `${Math.min(100, percent)}%` }} />
+                                <h2 className="font-display font-extrabold tracking-tight theme-text">{goal.title}</h2>
+                                {goal.targetDate && <p className="mt-1 text-xs theme-text-muted">Target {formatDate(goal.targetDate, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
+                                <p className="mt-3 font-display text-xl font-extrabold tracking-tight theme-text">{formatRupiah(goal.savedAmount)} <span className="text-sm font-bold theme-text-muted">dari {formatRupiah(goal.targetAmount)}</span></p>
+                                <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-500/10">
+                                    <div className="bar-accent h-full rounded-full transition-all" style={{ width: `${Math.min(100, percent)}%` }} />
                                 </div>
                                 <p className={`mt-2 text-xs ${reached ? 'font-semibold text-emerald-600 dark:text-emerald-400' : 'theme-text-muted'}`}>
                                     {reached ? `Tercapai · ${percent}%` : `Kurang ${formatRupiah(goal.targetAmount - goal.savedAmount)} · ${percent}%`}
@@ -1084,7 +1043,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                     })}
                 </div>
             ) : (
-                <EmptyState icon={PiggyBank} text="Belum ada target tabungan. Mulai dari satu hal yang ingin kamu wujudkan." />
+                <div className="card p-10"><EmptyState icon={PiggyBank} text="Belum ada target tabungan. Mulai dari satu hal yang ingin kamu wujudkan." /></div>
             )}
 
             <Modal
@@ -1095,15 +1054,15 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                 maxWidth="sm"
             >
                 <form onSubmit={saveGoalForm} className="space-y-4">
-                    <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                    <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Nama target
                         <input autoFocus required maxLength="160" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Contoh: Dana darurat" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
-                    <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                    <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Target (Rp)
                         <input type="number" min="1" required value={targetAmount} onChange={(event) => setTargetAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
-                    <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                    <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Tanggal target (opsional)
                         <input type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
@@ -1123,7 +1082,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                 maxWidth="sm"
             >
                 <form onSubmit={saveFund} className="space-y-4">
-                    <label className="block space-y-1.5 text-[13px] font-medium theme-text-secondary">
+                    <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Jumlah (Rp)
                         <input type="number" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
@@ -1175,18 +1134,18 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
     return (
         <div>
             <PageIntro title="Kalender" text="Lihat harimu dalam satu pandangan." />
-            <section>
+            <section className="card p-5 sm:p-6">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-semibold theme-text">{monthLabel(monthKeyValue)}</h2>
-                    <div className="flex items-center gap-1">
-                        <button type="button" onClick={() => shiftMonth(-1)} aria-label="Bulan sebelumnya" className="flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted transition theme-surface-hover hover:text-[var(--text-primary)]"><ChevronLeft size={18} /></button>
+                    <h2 className="font-display text-lg font-extrabold tracking-tight theme-text">{monthLabel(monthKeyValue)}</h2>
+                    <div className="flex items-center gap-2">
+                        <button type="button" onClick={() => shiftMonth(-1)} aria-label="Bulan sebelumnya" className="rounded-xl p-2 theme-text-muted theme-surface-hover"><ChevronLeft size={18} /></button>
                         <button type="button" disabled={isCurrentMonth} onClick={() => { setView({ year: today.getFullYear(), month: today.getMonth() }); setSelected(dateKey(today)); }} className="btn-ghost px-3 py-2 text-xs disabled:opacity-50">Hari ini</button>
-                        <button type="button" onClick={() => shiftMonth(1)} aria-label="Bulan berikutnya" className="flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted transition theme-surface-hover hover:text-[var(--text-primary)]"><ChevronRight size={18} /></button>
+                        <button type="button" onClick={() => shiftMonth(1)} aria-label="Bulan berikutnya" className="rounded-xl p-2 theme-text-muted theme-surface-hover"><ChevronRight size={18} /></button>
                     </div>
                 </div>
                 <div className="mb-2 grid grid-cols-7 gap-1">
                     {weekdayLabels.map((label) => (
-                        <div key={label} className="py-1 text-center text-[11px] font-bold uppercase tracking-[0.14em] theme-text-muted">{label}</div>
+                        <div key={label} className="py-1 text-center text-[11px] font-bold uppercase tracking-wide theme-text-muted">{label}</div>
                     ))}
                 </div>
                 <div className="grid grid-cols-7 gap-1">
@@ -1203,9 +1162,9 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                                 onClick={() => setSelected(key)}
                                 aria-label={`Lihat ${formatDate(key, { day: 'numeric', month: 'long', year: 'numeric' })}`}
                                 aria-pressed={isSelected}
-                                className={`flex min-h-[56px] flex-col items-center gap-1.5 rounded-md px-1 py-2.5 transition sm:min-h-[64px] ${isSelected ? 'bg-[var(--nav-active-bg)]' : 'theme-surface-hover'}`}
+                                className={`flex min-h-[60px] flex-col items-center gap-1 rounded-xl px-1 py-2 transition theme-surface-hover sm:min-h-[72px] ${isSelected ? 'accent-bg-soft' : ''} ${isToday ? 'ring-1 ring-[var(--accent)]' : ''}`}
                             >
-                                <span className={`tnum text-sm leading-none ${isToday || isSelected ? 'font-bold theme-text' : 'theme-text-secondary'}`}>{day}</span>
+                                <span className={`text-sm font-semibold leading-none ${isToday ? 'accent-text font-extrabold' : 'theme-text'}`}>{day}</span>
                                 <span className="flex h-1.5 items-center justify-center gap-1">
                                     {kinds.has('income') && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
                                     {kinds.has('expense') && <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />}
@@ -1216,15 +1175,15 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                         );
                     })}
                 </div>
-                <div className="mt-5 flex flex-wrap gap-4 text-xs theme-text-secondary">
-                    <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--income)' }} />Pemasukan</span>
-                    <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--expense)' }} />Pengeluaran</span>
-                    <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--text-primary)' }} />Tugas</span>
+                <div className="mt-5 flex flex-wrap justify-center gap-4 text-xs theme-text-secondary">
+                    <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />Pemasukan</span>
+                    <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-rose-400" />Pengeluaran</span>
+                    <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />Tugas</span>
                     <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-400" />Catatan</span>
                 </div>
             </section>
 
-            <section className="mt-12">
+            <section className="card mt-6 p-5 sm:p-6">
                 <SectionHeading title={formatDate(selected, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} />
                 {isEmptyDay ? (
                     <EmptyState icon={CalendarDays} text="Tidak ada kegiatan di hari ini." />
@@ -1232,33 +1191,34 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                     <div className="space-y-5">
                         {dayTasks.length > 0 && (
                             <div>
-                                <p className="eyebrow mb-1">Tugas</p>
-                                <div className="divide-y theme-border">
+                                <p className="mb-2 text-xs font-bold theme-text-secondary">Tugas</p>
+                                <div className="space-y-1">
                                     {dayTasks.map((task) => <TaskRow key={task.id} task={task} onToggle={onToggle} onRemove={onRemoveTask} onEdit={onEdit} />)}
                                 </div>
                             </div>
                         )}
                         {dayTransactions.length > 0 && (
                             <div>
-                                <p className="eyebrow mb-1">Transaksi</p>
-                                <div className="divide-y theme-border">
+                                <p className="mb-2 text-xs font-bold theme-text-secondary">Transaksi</p>
+                                <div className="space-y-1">
                                     {dayTransactions.map((item) => <TransactionRow key={item.id} item={item} onRemove={onRemoveTransaction} onEdit={onEdit} />)}
                                 </div>
                             </div>
                         )}
                         {dayNotes.length > 0 && (
                             <div>
-                                <p className="eyebrow mb-1">Catatan</p>
-                                <div className="divide-y theme-border">
+                                <p className="mb-2 text-xs font-bold theme-text-secondary">Catatan</p>
+                                <div className="space-y-2">
                                     {dayNotes.map((note) => (
-                                        <div key={note.id} className="group flex items-start gap-3 px-1 py-3">
+                                        <div key={note.id} className="group flex items-start gap-3 rounded-2xl px-2.5 py-2 transition theme-surface-hover">
+                                            <div className="icon-chip chip-accent mt-0.5 h-9 w-9"><BookOpen size={16} /></div>
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-sm font-semibold theme-text">{note.title}</p>
                                                 <NoteBody note={note} className="mt-0.5" />
                                             </div>
-                                            <div className="flex shrink-0 items-center">
-                                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted transition theme-surface-hover hover:text-[var(--text-primary)]"><Pencil size={15} /></button>
-                                                <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemoveNote(note.id)} className="flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
+                                            <div className="flex shrink-0 items-center gap-0.5">
+                                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
+                                                <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemoveNote(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                                             </div>
                                         </div>
                                     ))}

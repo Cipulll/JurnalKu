@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, CheckSquare, Wallet } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, CheckSquare, Sparkles, Wallet } from 'lucide-react';
 import { api } from '../../Services/api';
 
 const showcaseFeatures = [
     { icon: CheckSquare, title: 'Tugas yang tertata', text: 'Satu hal kecil setiap hari, tanpa rasa bersalah.' },
     { icon: Wallet, title: 'Uang yang terpantau', text: 'Pemasukan dan pengeluaran tercatat rapi.' },
-    { icon: BookOpen, title: 'Catatan yang jujur', text: 'Kalimat biasa atau poin-poin, tersimpan dengan tanggalnya.' },
+    { icon: BookOpen, title: 'Jurnal yang jujur', text: 'Ruang aman untuk pikiran dan momen berharga.' },
 ];
 
 export const AuthPage = ({ onAuthenticated }) => {
@@ -43,7 +43,7 @@ export const AuthPage = ({ onAuthenticated }) => {
             <div className="auth-shell animate-fade-up">
                 <aside className="auth-showcase" aria-hidden="true">
                     <div>
-                        <h2>Satu tempat untuk tugas, uang, dan catatanmu.</h2>
+                        <h2>Satu tempat untuk tugas, uang, dan jurnalmu.</h2>
                         <p>JurnalKu menemanimu pelan-pelan — mencatat tanpa menghakimi, mengingatkan tanpa menekan.</p>
                         <ul className="auth-showcase-list">
                             {showcaseFeatures.map(({ icon: Icon, title, text }) => (
@@ -62,14 +62,17 @@ export const AuthPage = ({ onAuthenticated }) => {
 
                 <section className="auth-card">
                     <div className="auth-brand">
-                        <p className="auth-brand-name">JurnalKu<span>.</span></p>
-                        <p className="auth-brand-tagline">Tugas, uang, catatan.</p>
+                        <div className="auth-logo"><Sparkles size={21} /></div>
+                        <div>
+                            <p className="auth-brand-name">Jurnal<span>Ku</span></p>
+                            <p className="auth-brand-tagline">Ruang kecil untuk bertumbuh</p>
+                        </div>
                     </div>
 
                     <div className="auth-intro">
-                        <p className="auth-eyebrow">Catatanmu, tetap milikmu</p>
+                        <div className="auth-eyebrow"><BookOpen size={14} /> Catatanmu, tetap milikmu</div>
                         <h1>{isRegistering ? 'Mulai dari sini.' : 'Senang melihatmu lagi.'}</h1>
-                        <p>{isRegistering ? 'Buat akun untuk menjaga tugas, keuangan, dan catatanmu tetap tersimpan.' : 'Masuk untuk melanjutkan perjalananmu.'}</p>
+                        <p>{isRegistering ? 'Buat akun untuk menjaga tugas, keuangan, dan jurnalmu tetap tersimpan.' : 'Masuk untuk melanjutkan perjalananmu.'}</p>
                     </div>
 
                     <form onSubmit={submit} className="auth-form">
