@@ -52,49 +52,54 @@ button {
 
 /* ============================================================
    SISTEM TEMA — cukup dua: Terang & Gelap.
-   Monokrom datar ala buku catatan: latar polos, garis rambut,
-   tanpa gradasi, tanpa glow, tanpa bayangan dekoratif.
+   Tenang ala dokumen (Notion-like): sidebar abu sangat muda,
+   konten putih bersih, teks hangat, monokrom, garis rambut,
+   tanpa gradasi/glow/bayangan berat.
    Kontras teks utama/sekunder/redup >= 4.5:1 di kedua tema.
    ============================================================ */
 
 :root {
-    --bg-main: #f7f7f5;
+    --bg-main: #ffffff;
     --bg-surface: #ffffff;
-    --bg-surface-hover: #f0f0ee;
+    --bg-surface-hover: #f1f1ef;
     --bg-sidebar: #f7f7f5;
-    --border-color: #e3e3df;
-    --border-strong: #c9c9c4;
-    --text-primary: #141412;
-    --text-secondary: #3f3f3c;
-    --text-muted: #5c5c58;
-    --accent: #141412;
-    --accent-strong: #000000;
-    --accent-soft: #ededeb;
-    --accent-ink: #141412;
-    --accent-ring: rgba(20, 20, 18, 0.16);
+    --bg-soft: #f7f7f5;
+    --nav-active-bg: #efefed;
+    --border-color: #e9e9e7;
+    --border-strong: #d3d3cf;
+    --text-primary: #37352f;
+    --text-secondary: #55534e;
+    --text-muted: #6f6e69;
+    --accent: #37352f;
+    --accent-strong: #24231f;
+    --accent-soft: #efefed;
+    --accent-ink: #37352f;
+    --accent-ring: rgba(55, 53, 47, 0.18);
     --on-accent: #ffffff;
-    --income: #047857;
-    --expense: #be123c;
+    --income: #0f7b6c;
+    --expense: #c0362c;
 }
 
 [data-theme="dark"] {
-    --bg-main: #0c0c0d;
-    --bg-surface: #141416;
-    --bg-surface-hover: #1d1d20;
-    --bg-sidebar: #0c0c0d;
-    --border-color: #26262a;
-    --border-strong: #3a3a40;
-    --text-primary: #f4f4f2;
-    --text-secondary: #d6d6d2;
-    --text-muted: #a3a39e;
-    --accent: #f4f4f2;
+    --bg-main: #191919;
+    --bg-surface: #202020;
+    --bg-surface-hover: #2a2a2a;
+    --bg-sidebar: #202020;
+    --bg-soft: #202020;
+    --nav-active-bg: #2c2c2c;
+    --border-color: #2e2e2e;
+    --border-strong: #3d3d3d;
+    --text-primary: #e8e8e6;
+    --text-secondary: #c9c9c6;
+    --text-muted: #a3a3a0;
+    --accent: #e8e8e6;
     --accent-strong: #ffffff;
-    --accent-soft: #1e1e21;
-    --accent-ink: #f4f4f2;
-    --accent-ring: rgba(244, 244, 242, 0.22);
-    --on-accent: #141412;
-    --income: #34d399;
-    --expense: #fb7185;
+    --accent-soft: #2c2c2c;
+    --accent-ink: #e8e8e6;
+    --accent-ring: rgba(232, 232, 230, 0.25);
+    --on-accent: #191919;
+    --income: #4dab9a;
+    --expense: #e07a6f;
 }
 
 body {
@@ -166,8 +171,8 @@ body {
 /* Label kecil huruf kapital — dipakai hemat untuk eyebrow */
 .eyebrow {
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-muted);
 }
@@ -181,10 +186,10 @@ body {
     justify-content: center;
     gap: 8px;
     border: 1px solid var(--accent);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--accent);
     color: var(--on-accent);
-    font-weight: 700;
+    font-weight: 600;
     transition: opacity 120ms ease, transform 120ms ease;
 }
 
@@ -209,10 +214,10 @@ body {
     justify-content: center;
     gap: 8px;
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    background: transparent;
+    border-radius: 6px;
+    background: var(--bg-surface);
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: 500;
     transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
 }
 
@@ -235,7 +240,7 @@ body {
 .field {
     width: 100%;
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    border-radius: 6px;
     outline: none;
     background: var(--bg-surface);
     color: var(--text-primary);
@@ -291,7 +296,13 @@ input[type="date"].field {
 .card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04);
+    transition: background-color 120ms ease;
+}
+
+.card:hover {
+    background-color: var(--bg-soft);
 }
 
 /* Bar progres tipis monokrom */
@@ -355,15 +366,15 @@ input[type="date"].field {
     font-weight: 800;
 }
 
-/* Navigasi aktif: blok terbalik penuh — satu momen aksen yang tegas */
+/* Navigasi aktif: abu lembut, tenang — bukan blok terbalik */
 .nav-active {
-    background-color: var(--accent);
-    color: var(--on-accent);
-    font-weight: 700;
+    background-color: var(--nav-active-bg);
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 .nav-active svg {
-    color: var(--on-accent);
+    color: var(--text-secondary);
 }
 
 /* Navbar datar, garis rambut di bawah */
@@ -372,21 +383,21 @@ input[type="date"].field {
     border-bottom: 1px solid var(--border-color);
 }
 
-/* Segmented control (filter/tipe/jenis): aktif = blok terbalik */
+/* Segmented control (filter/tipe/jenis): aktif = permukaan terangkat lembut */
 .seg {
     display: inline-flex;
     gap: 2px;
     padding: 3px;
-    border: 1px solid var(--border-color);
-    border-radius: 9px;
-    background: var(--bg-surface);
+    border-radius: 8px;
+    background: var(--accent-soft);
 }
 
 .seg button {
     border-radius: 6px;
     padding: 6px 14px;
+    min-height: 34px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-muted);
     transition: background-color 120ms ease, color 120ms ease;
 }
@@ -396,9 +407,10 @@ input[type="date"].field {
 }
 
 .seg button[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 700;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(15, 15, 15, 0.1);
 }
 
 /* ---------- Animasi masuk (halus, singkat) ---------- */
@@ -455,21 +467,21 @@ input[type="date"].field {
 }
 
 /* ============================================================
-   HALAMAN AUTH — editorial: panel hitam bertipografi besar,
-   formulir datar bergaris rambut. Tanpa kaca, tanpa glow.
+   HALAMAN AUTH — tenang seperti halaman dokumen: satu kolom
+   terpusat, tanpa panel hitam, tanpa kartu berat.
    ============================================================ */
 
 .auth-page {
     display: grid;
     min-height: 100vh;
     place-items: center;
-    padding: 32px 16px;
+    padding: 40px 20px;
     background: var(--bg-main);
 }
 
 .auth-shell {
     display: grid;
-    width: min(100%, 440px);
+    width: min(100%, 380px);
 }
 
 .auth-showcase {
@@ -478,10 +490,6 @@ input[type="date"].field {
 
 .auth-card {
     width: 100%;
-    padding: 36px 32px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background: var(--bg-surface);
 }
 
 .auth-brand {
@@ -497,9 +505,9 @@ input[type="date"].field {
 .auth-brand-name {
     margin: 0;
     color: var(--text-primary);
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
 .auth-brand-name span {
@@ -509,31 +517,29 @@ input[type="date"].field {
 .auth-brand-tagline {
     margin: 0;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 12.5px;
 }
 
 .auth-intro {
-    margin: 40px 0 28px;
-    padding-top: 28px;
-    border-top: 1px solid var(--border-color);
+    margin: 44px 0 28px;
 }
 
 .auth-eyebrow {
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-muted);
 }
 
 .auth-intro h1 {
-    margin: 12px 0 8px;
+    margin: 10px 0 8px;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1.12;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
 }
 
 .auth-intro > p {
@@ -552,16 +558,16 @@ input[type="date"].field {
     display: grid;
     gap: 7px;
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 650;
+    font-size: 13px;
+    font-weight: 500;
 }
 
 .auth-form input {
     width: 100%;
-    min-height: 46px;
-    padding: 11px 13px;
+    min-height: 42px;
+    padding: 10px 12px;
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    border-radius: 6px;
     outline: none;
     background: var(--bg-surface);
     color: var(--text-primary);
@@ -580,26 +586,26 @@ input[type="date"].field {
 
 .auth-submit {
     display: flex;
-    min-height: 47px;
+    min-height: 43px;
     align-items: center;
     justify-content: center;
     gap: 8px;
     margin-top: 2px;
     border: 1px solid var(--accent);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--accent);
     color: var(--on-accent);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
     transition: opacity 120ms ease, transform 120ms ease;
 }
 
 .auth-submit:hover {
-    opacity: 0.85;
+    opacity: 0.88;
 }
 
 .auth-submit:active {
-    transform: scale(0.98);
+    transform: scale(0.99);
 }
 
 .auth-submit:disabled {
@@ -612,7 +618,7 @@ input[type="date"].field {
     margin: 0;
     padding: 11px 13px;
     border: 1px solid color-mix(in srgb, var(--expense) 35%, transparent);
-    border-radius: 8px;
+    border-radius: 6px;
     background: color-mix(in srgb, var(--expense) 7%, transparent);
     color: var(--expense);
     font-size: 12.5px;
@@ -623,7 +629,7 @@ input[type="date"].field {
     margin: 20px 0;
     color: var(--text-muted);
     text-align: center;
-    font-size: 12.5px;
+    font-size: 13px;
 }
 
 .auth-switch button {
@@ -632,7 +638,7 @@ input[type="date"].field {
     background: transparent;
     color: var(--text-primary);
     font-size: inherit;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -645,7 +651,7 @@ input[type="date"].field {
     padding-top: 16px;
     border-top: 1px solid var(--border-color);
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 11.5px;
 }
 
 .auth-loading {
@@ -664,117 +670,17 @@ input[type="date"].field {
 .auth-retry {
     padding: 10px 18px;
     border: 1px solid var(--accent);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--accent);
     color: var(--on-accent);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .auth-footer {
-    margin: 22px 0 0;
+    margin: 28px 0 0;
     color: var(--text-muted);
     text-align: center;
-    font-size: 11px;
-}
-
-/* Panel showcase — hanya layar lebar: hitam pekat, type besar */
-@media (min-width: 1024px) {
-    .auth-page {
-        padding: 40px;
-    }
-
-    .auth-shell {
-        width: min(100%, 980px);
-        grid-template-columns: 1.05fr 0.95fr;
-        overflow: hidden;
-        border: 1px solid var(--border-color);
-        border-radius: 16px;
-        background: var(--bg-surface);
-    }
-
-    .auth-showcase {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 44px;
-        background: #101010;
-        color: #f4f4f2;
-    }
-
-    .auth-showcase h2 {
-        margin: 0;
-        max-width: 360px;
-        font-family: var(--font-display);
-        font-size: 38px;
-        font-weight: 800;
-        letter-spacing: -0.035em;
-        line-height: 1.12;
-    }
-
-    .auth-showcase > div > p {
-        margin: 16px 0 0;
-        max-width: 340px;
-        color: rgba(244, 244, 242, 0.72);
-        font-size: 14px;
-        line-height: 1.7;
-    }
-
-    .auth-showcase-list {
-        margin: 40px 0 0;
-        padding: 0;
-        list-style: none;
-        border-top: 1px solid rgba(244, 244, 242, 0.18);
-    }
-
-    .auth-showcase-list li {
-        display: flex;
-        align-items: baseline;
-        gap: 16px;
-        padding: 16px 0;
-        border-bottom: 1px solid rgba(244, 244, 242, 0.18);
-    }
-
-    .auth-showcase-list .icon-chip {
-        display: none;
-    }
-
-    .auth-showcase-list strong {
-        display: block;
-        font-size: 14px;
-        font-weight: 700;
-        letter-spacing: -0.01em;
-    }
-
-    .auth-showcase-list span span {
-        display: block;
-        margin-top: 3px;
-        color: rgba(244, 244, 242, 0.66);
-        font-size: 12.5px;
-        line-height: 1.55;
-    }
-
-    .auth-showcase-quote {
-        margin: 36px 0 0;
-        color: rgba(244, 244, 242, 0.72);
-        font-size: 13px;
-        font-style: italic;
-        line-height: 1.65;
-    }
-
-    .auth-card {
-        border: 0;
-        border-radius: 0;
-    }
-
-    .auth-footer {
-        display: none;
-    }
-}
-
-@media (max-width: 480px) {
-    .auth-card {
-        padding: 28px 22px;
-    }
+    font-size: 11.5px;
 }
 
 /* ---------- Scrollbar ---------- */
