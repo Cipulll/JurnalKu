@@ -502,7 +502,7 @@ input[type="date"].field {
     color: var(--text-primary);
     font-size: 17px;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
 }
 
 .auth-brand-name span {
@@ -511,8 +511,8 @@ input[type="date"].field {
 
 .auth-brand-tagline {
     margin: 3px 0 0;
-    color: var(--text-muted);
-    font-size: 11px;
+    color: var(--text-secondary);
+    font-size: 11.5px;
 }
 
 .auth-intro {
@@ -538,7 +538,7 @@ input[type="date"].field {
     font-family: var(--font-display);
     font-size: 28px;
     font-weight: 800;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
     line-height: 1.15;
 }
 
@@ -575,8 +575,14 @@ input[type="date"].field {
     transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
+.auth-form input {
+    font-weight: 400;
+}
+
 .auth-form input::placeholder {
     color: var(--text-muted);
+    font-weight: 400;
+    opacity: 1;
 }
 
 .auth-form input:focus {
@@ -685,9 +691,9 @@ input[type="date"].field {
 
 .auth-footer {
     margin: 22px 0 0;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     text-align: center;
-    font-size: 11px;
+    font-size: 11.5px;
 }
 
 /* Panel showcase — hanya layar lebar */
@@ -709,7 +715,7 @@ input[type="date"].field {
         position: relative;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        justify-content: flex-start;
         overflow: hidden;
         padding: 40px;
         background:
@@ -721,17 +727,17 @@ input[type="date"].field {
 
     .auth-showcase h2 {
         margin: 0;
-        max-width: 340px;
+        max-width: 380px;
         font-family: var(--font-display);
         font-size: 30px;
         font-weight: 800;
-        letter-spacing: -0.03em;
+        letter-spacing: -0.015em;
         line-height: 1.2;
     }
 
     .auth-showcase > p {
         margin: 12px 0 0;
-        max-width: 320px;
+        max-width: 360px;
         color: rgba(255, 255, 255, 0.82);
         font-size: 14px;
         line-height: 1.65;
@@ -739,8 +745,8 @@ input[type="date"].field {
 
     .auth-showcase-list {
         display: grid;
-        gap: 14px;
-        margin: 32px 0 0;
+        gap: 18px;
+        margin: 36px 0 0;
         padding: 0;
         list-style: none;
     }
@@ -752,11 +758,18 @@ input[type="date"].field {
     }
 
     .auth-showcase-list .icon-chip {
+        display: grid;
         width: 38px;
         height: 38px;
+        flex-shrink: 0;
+        place-items: center;
         border-radius: 12px;
         background: rgba(255, 255, 255, 0.16);
         color: #fff;
+    }
+
+    .auth-showcase-list .icon-chip svg {
+        display: block;
     }
 
     .auth-showcase-list strong {
@@ -774,7 +787,7 @@ input[type="date"].field {
     }
 
     .auth-showcase-quote {
-        margin: 36px 0 0;
+        margin: auto 0 0;
         padding-top: 20px;
         border-top: 1px solid rgba(255, 255, 255, 0.22);
         color: rgba(255, 255, 255, 0.85);
@@ -859,7 +872,7 @@ main svg {
 }
 
 .password-field input {
-    padding-right: 46px;
+    padding-right: 50px;
 }
 
 .password-toggle {
@@ -867,8 +880,8 @@ main svg {
     top: 50%;
     right: 6px;
     display: grid;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     place-items: center;
     transform: translateY(-50%);
     border: 0;
