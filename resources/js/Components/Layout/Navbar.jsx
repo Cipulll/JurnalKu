@@ -1,9 +1,9 @@
 import React from 'react';
-import { CalendarDays, Menu, Plus } from 'lucide-react';
+import { CalendarDays, Menu } from 'lucide-react';
 import { formatDate } from '../../Services/formatters';
 import { ThemeSelector } from '../UI/ThemeSelector';
 
-export const Navbar = ({ title, subtitle, onMenuClick, onQuickAction }) => (
+export const Navbar = ({ title, subtitle, onMenuClick }) => (
     <header className="navbar sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
             <button type="button" aria-label="Buka menu" onClick={onMenuClick} className="shrink-0 rounded-xl p-2 theme-text-muted theme-surface-hover lg:hidden">
@@ -20,10 +20,6 @@ export const Navbar = ({ title, subtitle, onMenuClick, onQuickAction }) => (
                 <CalendarDays size={14} className="accent-text" />
                 {formatDate(new Date(), { day: 'numeric', month: 'short', year: 'numeric' })}
             </div>
-            <button type="button" onClick={() => onQuickAction('task')} className="btn-primary px-3 py-2 text-xs">
-                <Plus size={16} strokeWidth={2.5} />
-                <span className="hidden sm:inline">Tambah</span>
-            </button>
         </div>
     </header>
 );

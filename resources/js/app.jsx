@@ -404,7 +404,7 @@ function App() {
                     onLogout={logout}
                 />
                 <div className="min-w-0 flex-1">
-                    <Navbar title={titles[0]} subtitle={titles[1]} onMenuClick={() => setIsMobileOpen(true)} onQuickAction={quickAction} />
+                    <Navbar title={titles[0]} subtitle={titles[1]} onMenuClick={() => setIsMobileOpen(true)} />
                     <main className="mx-auto max-w-7xl p-4 sm:p-7 lg:p-9">
                         {requestError && <div role="alert" className="mb-5 flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-200"><span>{requestError}</span><button type="button" aria-label="Tutup pesan" onClick={() => setRequestError('')}><span aria-hidden="true">×</span></button></div>}
                         <div key={activePage} className="animate-fade-up">
