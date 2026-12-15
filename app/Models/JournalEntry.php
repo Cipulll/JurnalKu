@@ -12,12 +12,14 @@ class JournalEntry extends Model
         'body',
         'date',
         'note_type',
+        'pinned',
     ];
 
     protected function casts(): array
     {
         return [
             'date' => 'date:Y-m-d',
+            'pinned' => 'boolean',
         ];
     }
 

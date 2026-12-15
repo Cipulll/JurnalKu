@@ -14,6 +14,8 @@ import {
     Download,
     Pencil,
     PiggyBank,
+    Pin,
+    PinOff,
     Plus,
     Repeat,
     Sparkles,
@@ -70,6 +72,11 @@ const notePoints = (body) => String(body || '')
     .split('\n')
     .map((line) => line.trim().replace(/^[-\u2022]\s*/, '').trim())
     .filter(Boolean);
+
+const sortNotes = (items) => [...items].sort((a, b) =>
+    Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
+    || String(b.date).localeCompare(String(a.date))
+    || b.id - a.id);
 
 function NoteBody({ note, className = '' }) {
     if ((note.noteType || 'text') === 'points') {
@@ -142,6 +149,7 @@ function App() {
     const income = monthTransactions.filter((item) => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
     const expenses = monthTransactions.filter((item) => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
     const pendingTasks = tasks.filter((task) => !task.done);
+    const sortedNotes = useMemo(() => sortNotes(notes), [notes]);
     const pageInfo = {
         dashboard: ['Ringkasan', 'Satu tempat untuk melihat hal-hal pentingmu.'],
         tasks: ['Daftar Tugas', 'Langkah kecil hari ini, kemajuan besar nanti.'],
@@ -261,8 +269,24 @@ function App() {
         setDeleteTarget({ kind: 'transaction', id, title: item?.title || 'transaksi ini' });
     };
 
+    const togglePinNote = async (id) => {
+        const note = notes.find((entry) => entry.id === id);
+        if (!note) return;
+        try {
+            const updated = await api.updateNote(id, { pinned: !note.pinned });
+            setNotes((items) => items.map((item) => item.id === id ? updated : item));
+            setRequestError('');
+        } catch (error) {
+            setRequestError(error.message);
+        }
+    };
+
     const requestDeleteNote = (id) => {
         const note = notes.find((entry) => entry.id === id);
+        if (note?.pinned) {
+            setRequestError(`"${note.title}" sedang disematkan, jadi tidak bisa dihapus. Lepas sematannya dulu kalau memang ingin menghapus.`);
+            return;
+        }
         setDeleteTarget({ kind: 'note', id, title: note?.title || 'catatan ini' });
     };
 
@@ -415,7 +439,7 @@ function App() {
                                 pendingTasks={pendingTasks}
                                 tasks={tasks}
                                 transactions={transactions}
-                                notes={notes}
+                                notes={sortedNotes}
                                 setActivePage={setActivePage}
                                 onQuickAction={quickAction}
                                 toggleTask={toggleTask}
@@ -425,9 +449,9 @@ function App() {
                         {activePage === 'tasks' && <TasksPage tasks={tasks} onToggle={toggleTask} onRemove={requestDeleteTask} onEdit={openEdit} onAdd={() => quickAction('task')} onClearDone={requestClearDone} />}
                         {activePage === 'finance' && <FinancePage transactions={transactions} budgets={budgets} onRemove={requestDeleteTransaction} onEdit={openEdit} onAdd={() => quickAction('transaction')} onSaveBudget={saveBudget} onRequestDeleteBudget={requestDeleteBudget} />}
                         {activePage === 'savings' && <GoalsPage goals={goals} onSaveGoal={saveGoal} onAdjustGoal={adjustGoal} onDeleteGoal={requestDeleteGoal} />}
-                        {activePage === 'notes' && <NotesPage notes={notes} onRemove={requestDeleteNote} onEdit={openEdit} onAdd={() => quickAction('note')} />}
-                        {activePage === 'calendar' && <CalendarPage tasks={tasks} transactions={transactions} notes={notes} onToggle={toggleTask} onEdit={openEdit} onRemoveTask={requestDeleteTask} onRemoveTransaction={requestDeleteTransaction} onRemoveNote={requestDeleteNote} />}
-                        {activePage === 'reports' && <ReportsPage user={user} tasks={tasks} transactions={transactions} notes={notes} budgets={budgets} goals={goals} />}
+                        {activePage === 'notes' && <NotesPage notes={sortedNotes} onRemove={requestDeleteNote} onEdit={openEdit} onAdd={() => quickAction('note')} onTogglePin={togglePinNote} />}
+                        {activePage === 'calendar' && <CalendarPage tasks={tasks} transactions={transactions} notes={sortedNotes} onToggle={toggleTask} onEdit={openEdit} onRemoveTask={requestDeleteTask} onRemoveTransaction={requestDeleteTransaction} onRemoveNote={requestDeleteNote} />}
+                        {activePage === 'reports' && <ReportsPage user={user} tasks={tasks} transactions={transactions} notes={sortedNotes} budgets={budgets} goals={goals} />}
                         </div>
                     </main>
                 </div>
@@ -829,7 +853,7 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
     );
 }
 
-function NotesPage({ notes, onRemove, onEdit, onAdd }) {
+function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
     const [filter, setFilter] = useState('all');
     const filtered = filter === 'all' ? notes : notes.filter((note) => (note.noteType || 'text') === filter);
     const tabs = [
@@ -851,10 +875,12 @@ function NotesPage({ notes, onRemove, onEdit, onAdd }) {
                         <div className="flex items-center gap-2">
                             <div className="icon-chip chip-accent h-10 w-10"><BookOpen size={18} /></div>
                             <span className="rounded-full px-2.5 py-1 text-[11px] font-bold accent-bg-soft accent-ink">{(note.noteType || 'text') === 'points' ? 'Poin' : 'Kalimat'}</span>
+                            {note.pinned && <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold accent-bg-soft accent-ink"><Pin size={11} fill="currentColor" />Disematkan</span>}
                         </div>
                         <div className="flex items-center gap-0.5">
-                            <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
-                            <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemove(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
+                            <button type="button" aria-pressed={Boolean(note.pinned)} aria-label={note.pinned ? `Lepas sematan catatan ${note.title}` : `Sematkan catatan ${note.title}`} title={note.pinned ? 'Lepas sematan' : 'Sematkan di atas'} onClick={() => onTogglePin(note.id)} className={`grid h-10 w-10 place-items-center rounded-lg transition ${note.pinned ? 'accent-bg-soft accent-ink' : 'text-slate-400 hover:bg-slate-500/10'}`}>{note.pinned ? <Pin size={16} fill="currentColor" /> : <PinOff size={16} />}</button>
+                            <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="grid h-10 w-10 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
+                            <button type="button" aria-disabled={Boolean(note.pinned)} aria-label={`Hapus catatan ${note.title}`} title={note.pinned ? 'Catatan disematkan tidak bisa dihapus' : undefined} onClick={() => onRemove(note.id)} className={`grid h-10 w-10 place-items-center rounded-lg transition ${note.pinned ? 'cursor-not-allowed text-slate-300 dark:text-slate-600' : 'text-slate-400 hover:bg-rose-500/10 hover:text-rose-500'}`}><Trash2 size={15} /></button>
                         </div>
                     </div>
                     <h2 className="font-display font-extrabold tracking-tight theme-text">{note.title}</h2>

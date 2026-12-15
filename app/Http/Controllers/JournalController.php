@@ -28,7 +28,11 @@ class JournalController extends Controller
                 ->map(fn (Task $task) => $this->taskPayload($task)),
             'transactions' => $user->transactions()->orderByDesc('date')->orderByDesc('id')->get()
                 ->map(fn (Transaction $transaction) => $this->transactionPayload($transaction)),
-            'notes' => $user->journalEntries()->orderByDesc('date')->orderByDesc('id')->get()
+            'notes' => $user->journalEntries()
+                // Catatan yang disematkan selalu di atas; kolom pinned
+                // mungkin belum ada di database produksi.
+                ->when(Schema::hasColumn('journal_entries', 'pinned'), fn ($query) => $query->orderByDesc('pinned'))
+                ->orderByDesc('date')->orderByDesc('id')->get()
                 ->map(fn (JournalEntry $entry) => $this->notePayload($entry)),
             'budgets' => $user->budgets()->orderBy('category')->get()
                 ->map(fn (Budget $budget) => $this->budgetPayload($budget)),
@@ -154,6 +158,7 @@ class JournalController extends Controller
             'body' => ['required', 'string', 'max:10000'],
             'date' => ['required', 'date'],
             'noteType' => ['nullable', Rule::in(['text', 'points'])],
+            'pinned' => ['nullable', 'boolean'],
         ]);
         $entry = $request->user()->journalEntries()->create([
             'title' => $data['title'],
@@ -163,6 +168,9 @@ class JournalController extends Controller
             // hanya tulis kalau kolomnya sudah tersedia.
             ...Schema::hasColumn('journal_entries', 'note_type')
                 ? ['note_type' => $data['noteType'] ?? 'text']
+                : [],
+            ...Schema::hasColumn('journal_entries', 'pinned')
+                ? ['pinned' => $data['pinned'] ?? false]
                 : [],
         ]);
 
@@ -177,6 +185,7 @@ class JournalController extends Controller
             'body' => ['sometimes', 'required', 'string', 'max:10000'],
             'date' => ['sometimes', 'required', 'date'],
             'noteType' => ['sometimes', 'nullable', Rule::in(['text', 'points'])],
+            'pinned' => ['sometimes', 'boolean'],
         ]);
 
         $entry->fill([
@@ -186,6 +195,9 @@ class JournalController extends Controller
             ...array_key_exists('noteType', $data) && $data['noteType'] !== null && Schema::hasColumn('journal_entries', 'note_type')
                 ? ['note_type' => $data['noteType']]
                 : [],
+            ...array_key_exists('pinned', $data) && Schema::hasColumn('journal_entries', 'pinned')
+                ? ['pinned' => $data['pinned']]
+                : [],
         ])->save();
 
         return response()->json($this->notePayload($entry->refresh()));
@@ -193,7 +205,17 @@ class JournalController extends Controller
 
     public function deleteNote(Request $request, int $noteId): JsonResponse
     {
-        $request->user()->journalEntries()->findOrFail($noteId)->delete();
+        $entry = $request->user()->journalEntries()->findOrFail($noteId);
+
+        // Catatan yang disematkan terlindungi: lepas sematannya dulu
+        // sebelum bisa dihapus, supaya tidak terhapus tidak sengaja.
+        if (Schema::hasColumn('journal_entries', 'pinned') && $entry->pinned) {
+            return response()->json([
+                'message' => 'Catatan ini sedang disematkan dan tidak bisa dihapus. Lepas sematannya dulu kalau memang ingin menghapus.',
+            ], 422);
+        }
+
+        $entry->delete();
 
         return response()->json([], 204);
     }
@@ -295,6 +317,7 @@ class JournalController extends Controller
             'body' => $entry->body,
             'date' => $entry->date->format('Y-m-d'),
             'noteType' => $entry->note_type ?? 'text',
+            'pinned' => (bool) ($entry->pinned ?? false),
         ];
     }
 
