@@ -19,7 +19,7 @@ const navigationItems = [
     { id: 'tasks', label: 'Tugas', icon: CheckSquare },
     { id: 'finance', label: 'Keuangan', icon: Wallet },
     { id: 'savings', label: 'Tabungan', icon: PiggyBank },
-    { id: 'notes', label: 'Catatan & Jurnal', icon: FileText },
+    { id: 'notes', label: 'Catatan', icon: FileText },
     { id: 'calendar', label: 'Kalender', icon: CalendarDays },
     { id: 'reports', label: 'Laporan', icon: PieChart },
 ];

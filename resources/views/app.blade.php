@@ -9,8 +9,8 @@
     <title>JurnalKu — Productivity & Finance Hub</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="/build/assets/app-CXiGU7TU.css">
-    <script type="module" src="/build/assets/app-BWNv5jaI.js"></script>
+    <link rel="stylesheet" href="/build/assets/app-DqkB0REN.css">
+    <script type="module" src="/build/assets/app-CENAaTKH.js"></script>
 </head>
 <body>
     <div id="root"></div>

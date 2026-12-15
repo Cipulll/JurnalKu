@@ -9,6 +9,7 @@ use App\Models\Task;
 use App\Models\Transaction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class JournalController extends Controller
@@ -152,8 +153,18 @@ class JournalController extends Controller
             'title' => ['required', 'string', 'max:160'],
             'body' => ['required', 'string', 'max:10000'],
             'date' => ['required', 'date'],
+            'noteType' => ['nullable', Rule::in(['text', 'points'])],
         ]);
-        $entry = $request->user()->journalEntries()->create($data);
+        $entry = $request->user()->journalEntries()->create([
+            'title' => $data['title'],
+            'body' => $data['body'],
+            'date' => $data['date'],
+            // Kolom note_type mungkin belum ada di database produksi;
+            // hanya tulis kalau kolomnya sudah tersedia.
+            ...Schema::hasColumn('journal_entries', 'note_type')
+                ? ['note_type' => $data['noteType'] ?? 'text']
+                : [],
+        ]);
 
         return response()->json($this->notePayload($entry), 201);
     }
@@ -165,12 +176,16 @@ class JournalController extends Controller
             'title' => ['sometimes', 'required', 'string', 'max:160'],
             'body' => ['sometimes', 'required', 'string', 'max:10000'],
             'date' => ['sometimes', 'required', 'date'],
+            'noteType' => ['sometimes', 'nullable', Rule::in(['text', 'points'])],
         ]);
 
         $entry->fill([
             ...array_key_exists('title', $data) ? ['title' => $data['title']] : [],
             ...array_key_exists('body', $data) ? ['body' => $data['body']] : [],
             ...array_key_exists('date', $data) ? ['date' => $data['date']] : [],
+            ...array_key_exists('noteType', $data) && $data['noteType'] !== null && Schema::hasColumn('journal_entries', 'note_type')
+                ? ['note_type' => $data['noteType']]
+                : [],
         ])->save();
 
         return response()->json($this->notePayload($entry->refresh()));
@@ -279,6 +294,7 @@ class JournalController extends Controller
             'title' => $entry->title,
             'body' => $entry->body,
             'date' => $entry->date->format('Y-m-d'),
+            'noteType' => $entry->note_type ?? 'text',
         ];
     }
 

@@ -11,6 +11,7 @@ class JournalEntry extends Model
         'title',
         'body',
         'date',
+        'note_type',
     ];
 
     protected function casts(): array

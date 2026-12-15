@@ -12,7 +12,6 @@ import {
     Circle,
     Clock3,
     Download,
-    Flame,
     Pencil,
     PiggyBank,
     Plus,
@@ -67,30 +66,23 @@ const downloadFile = (filename, content, type) => {
 };
 const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
-function journalStreak(notes) {
-    const dates = new Set(notes.map((note) => note.date));
-    if (dates.size === 0) return { current: 0, longest: 0 };
-    let current = 0;
-    const cursor = new Date(today);
-    if (!dates.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
-    while (dates.has(dateKey(cursor))) {
-        current += 1;
-        cursor.setDate(cursor.getDate() - 1);
-    }
-    let longest = 0;
-    let run = 1;
-    const sorted = [...dates].sort();
-    for (let i = 1; i < sorted.length; i += 1) {
-        const prev = new Date(`${sorted[i - 1]}T00:00:00`);
-        const next = new Date(`${sorted[i]}T00:00:00`);
-        if ((next - prev) / 86400000 === 1) {
-            run += 1;
-        } else {
-            longest = Math.max(longest, run);
-            run = 1;
+const notePoints = (body) => String(body || '')
+    .split('\n')
+    .map((line) => line.trim().replace(/^[-\u2022]\s*/, '').trim())
+    .filter(Boolean);
+
+function NoteBody({ note, className = '' }) {
+    if ((note.noteType || 'text') === 'points') {
+        const points = notePoints(note.body);
+        if (points.length) {
+            return (
+                <ul className={`list-disc space-y-1 pl-5 text-sm leading-relaxed theme-text-secondary ${className}`}>
+                    {points.map((point, index) => <li key={index}>{point}</li>)}
+                </ul>
+            );
         }
     }
-    return { current, longest: Math.max(longest, run) };
+    return <p className={`whitespace-pre-wrap text-sm leading-relaxed theme-text-secondary ${className}`}>{note.body}</p>;
 }
 
 function App() {
@@ -111,7 +103,7 @@ function App() {
     const [requestError, setRequestError] = useState('');
     const [formError, setFormError] = useState('');
     const [isSaving, setIsSaving] = useState(false);
-    const [form, setForm] = useState({ title: '', body: '', amount: '', date: dateKey(today), category: 'Makanan', type: 'expense', recurrence: 'none' });
+    const [form, setForm] = useState({ title: '', body: '', amount: '', date: dateKey(today), category: 'Makanan', type: 'expense', recurrence: 'none', noteType: 'text' });
 
     const applyBootstrap = (data) => {
         setUser(data.user);
@@ -155,7 +147,7 @@ function App() {
         tasks: ['Daftar Tugas', 'Langkah kecil hari ini, kemajuan besar nanti.'],
         finance: ['Catatan Keuangan', 'Kenali ke mana uangmu pergi dan datang.'],
         savings: ['Tabungan', 'Kumpulkan sedikit demi sedikit untuk hal besar.'],
-        notes: ['Catatan & Jurnal', 'Simpan pikiran, ide, dan momen berharga.'],
+        notes: ['Catatan', 'Simpan pikiran, ide, dan momen berharga.'],
         calendar: ['Kalender', 'Lihat harimu dalam satu pandangan.'],
         reports: ['Laporan Bulanan', 'Lihat perjalanan keuanganmu bulan ini.'],
     };
@@ -167,7 +159,7 @@ function App() {
 
     const openAction = (action) => {
         setEditingItem(null);
-        setForm({ title: '', body: '', amount: '', date: dateKey(today), category: 'Makanan', type: 'expense', recurrence: 'none' });
+        setForm({ title: '', body: '', amount: '', date: dateKey(today), category: 'Makanan', type: 'expense', recurrence: 'none', noteType: 'text' });
         setFormError('');
         setModalAction(action);
     };
@@ -175,11 +167,11 @@ function App() {
     const openEdit = (kind, item) => {
         setFormError('');
         if (kind === 'task') {
-            setForm({ title: item.title, body: '', amount: '', date: item.dueDate || dateKey(today), category: 'Makanan', type: 'expense', recurrence: item.recurrence || 'none' });
+            setForm({ title: item.title, body: '', amount: '', date: item.dueDate || dateKey(today), category: 'Makanan', type: 'expense', recurrence: item.recurrence || 'none', noteType: 'text' });
         } else if (kind === 'transaction') {
-            setForm({ title: item.title, body: '', amount: String(item.amount), date: item.date, category: item.category, type: item.type });
+            setForm({ title: item.title, body: '', amount: String(item.amount), date: item.date, category: item.category, type: item.type, recurrence: 'none', noteType: 'text' });
         } else {
-            setForm({ title: item.title, body: item.body, amount: '', date: item.date, category: 'Makanan', type: 'expense' });
+            setForm({ title: item.title, body: item.body, amount: '', date: item.date, category: 'Makanan', type: 'expense', recurrence: 'none', noteType: item.noteType || 'text' });
         }
         setEditingItem({ kind, id: item.id });
         setModalAction(kind);
@@ -220,6 +212,7 @@ function App() {
                         title: form.title.trim(),
                         body: form.body.trim(),
                         date: form.date,
+                        noteType: form.noteType || 'text',
                     });
                     setNotes((items) => items.map((item) => item.id === editingItem.id ? updated : item));
                 } else {
@@ -227,6 +220,7 @@ function App() {
                         title: form.title.trim(),
                         body: form.body.trim(),
                         date: form.date,
+                        noteType: form.noteType || 'text',
                     });
                     setNotes((items) => [note, ...items]);
                 }
@@ -478,9 +472,19 @@ function App() {
                         </div>
                     )}
                     {modalAction === 'note' && (
+                        <div className="space-y-1.5">
+                            <span className="block text-xs font-semibold theme-text-secondary">Tipe catatan</span>
+                            <div className="grid grid-cols-2 gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Tipe catatan">
+                                <button type="button" aria-pressed={form.noteType !== 'points'} onClick={() => setForm({ ...form, noteType: 'text' })} className={`rounded-lg px-3 py-2 text-sm font-bold transition ${form.noteType !== 'points' ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>Kalimat biasa</button>
+                                <button type="button" aria-pressed={form.noteType === 'points'} onClick={() => setForm({ ...form, noteType: 'points' })} className={`rounded-lg px-3 py-2 text-sm font-bold transition ${form.noteType === 'points' ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>Poin-poin</button>
+                            </div>
+                        </div>
+                    )}
+                    {modalAction === 'note' && (
                         <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                             Isi catatan
-                            <textarea required rows="4" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} placeholder="Tulis dengan bebas..." className="field resize-y px-3.5 py-3 text-sm font-normal" />
+                            <textarea required rows="4" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} placeholder={form.noteType === 'points' ? 'Satu poin per baris, contoh:\n- Ban depan Honda Rp280.000\n- Sisa: oli gardan, kampas ganda' : 'Tulis dengan bebas...'} className="field resize-y px-3.5 py-3 text-sm font-normal" />
+                            <span className="block text-[11px] font-normal theme-text-muted">{form.noteType === 'points' ? 'Setiap baris jadi satu poin. Tanda - atau • di awal baris boleh dipakai, boleh juga tidak.' : 'Tulis bebas seperti kalimat biasa.'}</span>
                         </label>
                     )}
                     {modalAction !== 'note' && (
@@ -561,16 +565,12 @@ function StatCard({ label, value, icon: Icon, tone, helper }) {
 
 function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes, setActivePage, onQuickAction, toggleTask, onEdit }) {
     const greeting = today.getHours() < 11 ? 'Selamat pagi' : today.getHours() < 15 ? 'Selamat siang' : today.getHours() < 18 ? 'Selamat sore' : 'Selamat malam';
-    const streak = journalStreak(notes);
 
     return (
         <div className="space-y-8">
             <section>
                 <h1 className="font-display text-2xl font-extrabold tracking-tight theme-text sm:text-[28px]">{greeting}</h1>
                 <p className="mt-1.5 text-sm leading-relaxed theme-text-muted">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Pelan-pelan saja, pilih satu hal untuk dimulai hari ini.</p>
-                {streak.current >= 2 && (
-                    <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold accent-text"><Flame size={16} />{streak.current} hari berturut-turut menulis jurnal</p>
-                )}
                 <div className="mt-4 flex flex-wrap gap-2.5">
                     <button type="button" onClick={() => onQuickAction('task')} className="btn-primary px-4 py-2.5 text-sm"><Plus size={16} strokeWidth={2.5} /> Tambah tugas</button>
                     <button type="button" onClick={() => onQuickAction('transaction')} className="btn-ghost px-4 py-2.5 text-sm"><Wallet size={16} /> Catat transaksi</button>
@@ -829,30 +829,38 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
 }
 
 function NotesPage({ notes, onRemove, onEdit, onAdd }) {
-    const streak = journalStreak(notes);
+    const [filter, setFilter] = useState('all');
+    const filtered = filter === 'all' ? notes : notes.filter((note) => (note.noteType || 'text') === filter);
+    const tabs = [
+        { value: 'all', label: 'Semua' },
+        { value: 'text', label: 'Kalimat' },
+        { value: 'points', label: 'Poin' },
+    ];
     return (
         <div>
-            <PageIntro title="Catatan & jurnal" text="Tidak perlu sempurna. Tulis saja apa yang sedang ada di pikiran." action="Tulis catatan" onAction={onAdd} />
-            {streak.current >= 1 ? (
-                <div className="mb-5 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold accent-bg-soft accent-ink"><Flame size={14} />{streak.current} hari berturut-turut</span>
-                    <span className="text-xs theme-text-muted">Terpanjang: {streak.longest} hari</span>
-                </div>
-            ) : (
-                <p className="mb-5 text-xs theme-text-muted">Tulis hari ini untuk memulai streak jurnalmu.</p>
-            )}
-            {notes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{notes.map((note) => (
+            <PageIntro title="Catatan" text="Tidak perlu sempurna. Tulis saja apa yang sedang ada di pikiran." action="Tulis catatan" onAction={onAdd} />
+            <div className="mb-5 inline-flex gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Filter tipe catatan">
+                {tabs.map((tab) => (
+                    <button key={tab.value} type="button" aria-pressed={filter === tab.value} onClick={() => setFilter(tab.value)} className={`rounded-lg px-3.5 py-1.5 text-sm font-bold transition ${filter === tab.value ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>{tab.label}</button>
+                ))}
+            </div>
+            {filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{filtered.map((note) => (
                 <article key={note.id} className="card group relative p-5 sm:p-6">
                     <div className="mb-4 flex items-center justify-between">
-                        <div className="icon-chip chip-accent h-10 w-10"><BookOpen size={18} /></div>
+                        <div className="flex items-center gap-2">
+                            <div className="icon-chip chip-accent h-10 w-10"><BookOpen size={18} /></div>
+                            <span className="rounded-full px-2.5 py-1 text-[11px] font-bold accent-bg-soft accent-ink">{(note.noteType || 'text') === 'points' ? 'Poin' : 'Kalimat'}</span>
+                        </div>
                         <div className="flex items-center gap-0.5">
                             <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/10 hover:text-emerald-600"><Pencil size={15} /></button>
                             <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemove(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                         </div>
                     </div>
-                    <h2 className="font-display font-extrabold tracking-tight theme-text">{note.title}</h2><p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed theme-text-secondary">{note.body}</p><p className="mt-5 flex items-center gap-1.5 border-t pt-4 text-xs theme-text-muted theme-border"><Clock3 size={13} />{formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    <h2 className="font-display font-extrabold tracking-tight theme-text">{note.title}</h2>
+                    <NoteBody note={note} className="mt-2" />
+                    <p className="mt-5 flex items-center gap-1.5 border-t pt-4 text-xs theme-text-muted theme-border"><Clock3 size={13} />{formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                 </article>
-            ))}</div> : <div className="card p-10"><EmptyState icon={BookOpen} text="Belum ada catatan. Sisihkan waktu sejenak untuk menulis." /></div>}
+            ))}</div> : <div className="card p-10"><EmptyState icon={BookOpen} text={notes.length ? 'Tidak ada catatan dengan tipe ini.' : 'Belum ada catatan. Sisihkan waktu sejenak untuk menulis.'} /></div>}
         </div>
     );
 }
@@ -1205,7 +1213,7 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                                             <div className="icon-chip chip-accent mt-0.5 h-9 w-9"><BookOpen size={16} /></div>
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-sm font-semibold theme-text">{note.title}</p>
-                                                <p className="mt-0.5 whitespace-pre-wrap text-sm leading-relaxed theme-text-secondary">{note.body}</p>
+                                                <NoteBody note={note} className="mt-0.5" />
                                             </div>
                                             <div className="flex shrink-0 items-center gap-0.5">
                                                 <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/10 hover:text-emerald-600"><Pencil size={15} /></button>
