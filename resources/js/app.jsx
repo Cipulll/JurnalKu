@@ -490,8 +490,9 @@ function App() {
                 onClose={closeActionModal}
                 title={actionTitle(modalAction, Boolean(editingItem))}
                 description={actionDescription(modalAction, Boolean(editingItem))}
+                maxWidth={modalAction === 'note' ? '3xl' : 'md'}
             >
-                <form onSubmit={saveAction} className="space-y-4">
+                <form onSubmit={saveAction} className={modalAction === 'note' ? 'space-y-5' : 'space-y-4'}>
                     {modalAction === 'transaction' && (
                         <div className="grid grid-cols-2 gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Jenis transaksi">
                             <button type="button" onClick={() => setForm({ ...form, type: 'income', category: 'Gaji' })} className={`rounded-lg px-3 py-2 text-sm font-bold transition ${form.type === 'income' ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>Pemasukan</button>
@@ -535,7 +536,7 @@ function App() {
                     {modalAction === 'note' && (
                         <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                             Isi catatan
-                            <textarea required rows="4" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} placeholder={form.noteType === 'points' ? 'Satu poin per baris, contoh:\n- Ban depan Honda Rp280.000\n- Sisa: oli gardan, kampas ganda' : 'Tulis dengan bebas...'} className="field resize-y px-3.5 py-3 text-sm font-normal" />
+                            <textarea required rows="10" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} placeholder={form.noteType === 'points' ? 'Satu poin per baris, contoh:\n- Ban depan Honda Rp280.000\n- Sisa: oli gardan, kampas ganda' : 'Tulis dengan bebas...'} className="field min-h-[240px] resize-y px-4 py-3.5 text-[15px] font-normal leading-relaxed sm:min-h-[320px]" />
                             <span className="block text-[11px] font-normal theme-text-muted">{form.noteType === 'points' ? 'Setiap baris jadi satu poin. Tanda - atau • di awal baris boleh dipakai, boleh juga tidak.' : 'Tulis bebas seperti kalimat biasa.'}</span>
                         </label>
                     )}
