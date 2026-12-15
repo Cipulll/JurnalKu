@@ -78,12 +78,12 @@ const sortNotes = (items) => [...items].sort((a, b) =>
     || String(b.date).localeCompare(String(a.date))
     || b.id - a.id);
 
-function NoteBody({ note, className = '' }) {
+function NoteBody({ note, className = '', wide = false }) {
     if ((note.noteType || 'text') === 'points') {
         const points = notePoints(note.body);
         if (points.length) {
             return (
-                <ul className={`list-disc space-y-1 pl-5 text-sm leading-relaxed theme-text-secondary ${className}`}>
+                <ul className={`list-disc space-y-1 pl-5 text-sm leading-relaxed theme-text-secondary ${wide && points.length > 6 ? 'sm:columns-2 sm:gap-10 xl:columns-3 [&>li]:break-inside-avoid' : ''} ${className}`}>
                     {points.map((point, index) => <li key={index}>{point}</li>)}
                 </ul>
             );
@@ -897,7 +897,7 @@ function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
                     <button key={tab.value} type="button" aria-pressed={filter === tab.value} onClick={() => setFilter(tab.value)} className={`rounded-lg px-3.5 py-1.5 text-sm font-bold transition ${filter === tab.value ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>{tab.label}</button>
                 ))}
             </div>
-            {filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{filtered.map((note) => (
+            {filtered.length ? <div className={`grid items-start gap-4 ${filtered.length === 1 ? '' : filtered.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'}`}>{filtered.map((note) => (
                 <article key={note.id} className="card group relative p-5 sm:p-6">
                     <div className="mb-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -912,7 +912,7 @@ function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
                         </div>
                     </div>
                     <h2 className="font-display font-extrabold tracking-tight theme-text">{note.title}</h2>
-                    <NoteBody note={note} className="mt-2" />
+                    <NoteBody note={note} className="mt-2" wide={filtered.length === 1} />
                     <p className="mt-5 flex items-center gap-1.5 border-t pt-4 text-xs theme-text-muted theme-border"><Clock3 size={13} />{formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                 </article>
             ))}</div> : <div className="card p-10"><EmptyState icon={BookOpen} text={notes.length ? 'Tidak ada catatan dengan tipe ini.' : 'Belum ada catatan. Sisihkan waktu sejenak untuk menulis.'} /></div>}
