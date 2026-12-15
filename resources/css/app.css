@@ -917,3 +917,49 @@ main svg {
         padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     }
 }
+
+
+/* ---------- Stabilitas & umpan balik ---------- */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    z-index: 60;
+    max-width: calc(100vw - 2rem);
+    transform: translateX(-50%);
+    padding: 0.7rem 1.1rem;
+    border-radius: 9999px;
+    background: var(--text-primary);
+    color: var(--bg-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    animation: toast-in 0.22s ease-out;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.auth-notice {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-surface-hover);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.55;
+}
+
+/* Angka rupiah & judul panjang tidak boleh mendorong layout keluar layar */
+main :where(p, h1, h2, h3, span, li, td) {
+    overflow-wrap: anywhere;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}

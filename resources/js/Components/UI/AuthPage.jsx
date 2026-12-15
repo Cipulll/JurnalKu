@@ -8,7 +8,7 @@ const showcaseFeatures = [
     { icon: BookOpen, title: 'Jurnal yang jujur', text: 'Ruang aman untuk pikiran dan momen berharga.' },
 ];
 
-export const AuthPage = ({ onAuthenticated }) => {
+export const AuthPage = ({ onAuthenticated, notice = '' }) => {
     const [mode, setMode] = useState('login');
     const [form, setForm] = useState({ name: '', email: '', password: '', password_confirmation: '' });
     const [error, setError] = useState('');
@@ -18,6 +18,7 @@ export const AuthPage = ({ onAuthenticated }) => {
 
     const submit = async (event) => {
         event.preventDefault();
+        if (isSubmitting) return;
         setError('');
         setIsSubmitting(true);
 
@@ -75,6 +76,8 @@ export const AuthPage = ({ onAuthenticated }) => {
                         <h1>{isRegistering ? 'Mulai dari sini.' : 'Senang melihatmu lagi.'}</h1>
                         <p>{isRegistering ? 'Buat akun untuk menjaga tugas, keuangan, dan jurnalmu tetap tersimpan.' : 'Masuk untuk melanjutkan perjalananmu.'}</p>
                     </div>
+
+                    {notice && !error && <p role="status" className="auth-notice">{notice}</p>}
 
                     <form onSubmit={submit} className="auth-form">
                         {isRegistering && (

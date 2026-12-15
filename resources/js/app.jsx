@@ -108,6 +108,14 @@ function App() {
     const [isBootstrapping, setIsBootstrapping] = useState(true);
     const [bootstrapError, setBootstrapError] = useState('');
     const [requestError, setRequestError] = useState('');
+    const [toast, setToast] = useState('');
+    const [sessionNotice, setSessionNotice] = useState('');
+
+    const showToast = (message) => {
+        setToast(message);
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => setToast(''), 3200);
+    };
     const [formError, setFormError] = useState('');
     const [isSaving, setIsSaving] = useState(false);
     const [form, setForm] = useState({ title: '', body: '', amount: '', date: dateKey(today), category: 'Makanan', type: 'expense', recurrence: 'none', noteType: 'text' });
@@ -143,6 +151,22 @@ function App() {
         return () => {
             isCurrent = false;
         };
+    }, []);
+
+    useEffect(() => {
+        const onSessionExpired = () => {
+            setUser(null);
+            setTasks([]);
+            setTransactions([]);
+            setNotes([]);
+            setBudgets([]);
+            setGoals([]);
+            setModalAction(null);
+            setDeleteTarget(null);
+            setSessionNotice('Sesimu sudah berakhir. Silakan masuk lagi untuk melanjutkan.');
+        };
+        window.addEventListener('jurnalku:session-expired', onSessionExpired);
+        return () => window.removeEventListener('jurnalku:session-expired', onSessionExpired);
     }, []);
 
     const monthTransactions = transactions.filter((item) => monthKey(item.date) === currentMonth);
@@ -187,6 +211,7 @@ function App() {
 
     const saveAction = async (event) => {
         event.preventDefault();
+        if (isSaving) return;
         setFormError('');
         setIsSaving(true);
 
@@ -237,6 +262,7 @@ function App() {
             }
 
             closeActionModal();
+            showToast(editingItem ? 'Perubahan tersimpan.' : 'Berhasil ditambahkan.');
         } catch (error) {
             setFormError(Object.values(error.errors || {}).flat()[0] || error.message);
         } finally {
@@ -333,7 +359,7 @@ function App() {
     };
 
     const performDelete = async () => {
-        if (!deleteTarget) return;
+        if (!deleteTarget || isDeleting) return;
         setIsDeleting(true);
         try {
             if (deleteTarget.kind === 'task') {
@@ -358,6 +384,7 @@ function App() {
             }
             setDeleteTarget(null);
             setRequestError('');
+            showToast('Berhasil dihapus.');
         } catch (error) {
             setRequestError(error.message);
         } finally {
@@ -412,7 +439,7 @@ function App() {
     }
 
     if (!user) {
-        return <AuthPage onAuthenticated={loadBootstrap} />;
+        return <AuthPage onAuthenticated={loadBootstrap} notice={sessionNotice} />;
     }
 
     return (
@@ -430,6 +457,7 @@ function App() {
                 <div className="min-w-0 flex-1">
                     <Navbar title={titles[0]} subtitle={titles[1]} onMenuClick={() => setIsMobileOpen(true)} />
                     <main className="mx-auto max-w-7xl p-4 sm:p-7 lg:p-9">
+                        {toast && <div role="status" aria-live="polite" className="toast">{toast}</div>}
                         {requestError && <div role="alert" className="mb-5 flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-200"><span>{requestError}</span><button type="button" aria-label="Tutup pesan" onClick={() => setRequestError('')}><span aria-hidden="true">×</span></button></div>}
                         <div key={activePage} className="animate-fade-up">
                         {activePage === 'dashboard' && (
@@ -485,7 +513,7 @@ function App() {
                         <div className="grid grid-cols-2 gap-3">
                             <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                                 Jumlah (Rp)
-                                <input type="number" min="1" required value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                                <input type="number" inputMode="numeric" min="1" required value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                             </label>
                             <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                                 Kategori
@@ -640,8 +668,8 @@ function TaskRow({ task, onToggle, onRemove, onEdit }) {
                 <span className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:inline-flex"><Repeat size={11} />{recurrenceLabel(task.recurrence)}</span>
             )}
             <span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:block">{!task.dueDate ? 'Tanpa tenggat' : task.dueDate === dateKey(today) ? 'Hari ini' : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}</span>
-            {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
-            {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
+            {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
+            {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
         </div>
     );
 }
@@ -655,8 +683,8 @@ function TransactionRow({ item, onRemove, onEdit }) {
             </div>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold theme-text">{item.title}</p><p className="mt-0.5 text-xs theme-text-muted">{item.category} · {formatDate(item.date, { day: 'numeric', month: 'short' })}</p></div>
             <span className={`whitespace-nowrap font-display text-sm font-extrabold tracking-tight ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'theme-text'}`}>{isIncome ? '+' : '−'}{formatRupiah(item.amount)}</span>
-            {onEdit && <button type="button" aria-label={`Ubah ${item.title}`} onClick={() => onEdit('transaction', item)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
-            {onRemove && <button type="button" aria-label={`Hapus ${item.title}`} onClick={() => onRemove(item.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
+            {onEdit && <button type="button" aria-label={`Ubah ${item.title}`} onClick={() => onEdit('transaction', item)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
+            {onRemove && <button type="button" aria-label={`Hapus ${item.title}`} onClick={() => onRemove(item.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
         </div>
     );
 }
@@ -835,7 +863,7 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
                 <form onSubmit={saveBudget} className="space-y-4">
                     <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Anggaran (Rp)
-                        <input type="number" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                        <input type="number" inputMode="numeric" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
                     {error && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
                     <div className="flex items-center justify-between gap-2 pt-2">
@@ -1047,8 +1075,8 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                                 <div className="mb-4 flex items-start justify-between gap-2">
                                     <div className="icon-chip chip-accent h-10 w-10"><PiggyBank size={18} /></div>
                                     <div className="flex items-center gap-0.5">
-                                        <button type="button" aria-label={`Ubah target ${goal.title}`} onClick={() => openEdit(goal)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
-                                        <button type="button" aria-label={`Hapus target ${goal.title}`} onClick={() => onDeleteGoal(goal.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
+                                        <button type="button" aria-label={`Ubah target ${goal.title}`} onClick={() => openEdit(goal)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
+                                        <button type="button" aria-label={`Hapus target ${goal.title}`} onClick={() => onDeleteGoal(goal.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                                     </div>
                                 </div>
                                 <h2 className="font-display font-extrabold tracking-tight theme-text">{goal.title}</h2>
@@ -1086,7 +1114,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                     </label>
                     <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Target (Rp)
-                        <input type="number" min="1" required value={targetAmount} onChange={(event) => setTargetAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                        <input type="number" inputMode="numeric" min="1" required value={targetAmount} onChange={(event) => setTargetAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
                     <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Tanggal target (opsional)
@@ -1110,7 +1138,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                 <form onSubmit={saveFund} className="space-y-4">
                     <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Jumlah (Rp)
-                        <input type="number" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                        <input type="number" inputMode="numeric" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
                     {activeGoal && <p className="text-xs theme-text-muted">Tersimpan saat ini: {formatRupiah(activeGoal.savedAmount)}</p>}
                     {error && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
@@ -1243,8 +1271,8 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                                                 <NoteBody note={note} className="mt-0.5" />
                                             </div>
                                             <div className="flex shrink-0 items-center gap-0.5">
-                                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
-                                                <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemoveNote(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
+                                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
+                                                <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemoveNote(note.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                                             </div>
                                         </div>
                                     ))}
@@ -1258,8 +1286,31 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
     );
 }
 
+class ErrorBoundary extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+    }
+
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return (
+                <div className="auth-loading">
+                    <p role="alert">Ada yang tidak beres saat menampilkan halaman ini. Datamu aman, coba muat ulang ya.</p>
+                    <button type="button" onClick={() => window.location.reload()} className="auth-retry">Muat ulang</button>
+                </div>
+            );
+        }
+        return this.props.children;
+    }
+}
+
 function Root() {
-    return <ThemeProvider><App /></ThemeProvider>;
+    return <ErrorBoundary><ThemeProvider><App /></ThemeProvider></ErrorBoundary>;
 }
 
 createRoot(document.getElementById('root')).render(<Root />);

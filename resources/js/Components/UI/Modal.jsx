@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../Services/formatters';
 
@@ -11,16 +11,27 @@ export const Modal = ({
     maxWidth = 'md',
     showCloseButton = true,
 }) => {
+    const boxRef = useRef(null);
+
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
+        if (!isOpen) return undefined;
+        document.body.style.overflow = 'hidden';
+        const previouslyFocused = document.activeElement;
+        const focusTimer = window.setTimeout(() => {
+            const first = boxRef.current?.querySelector('input, textarea, select, button:not([aria-label="Tutup"])');
+            (first || boxRef.current)?.focus?.();
+        }, 50);
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') onClose();
+        };
+        document.addEventListener('keydown', onKeyDown);
         return () => {
             document.body.style.overflow = 'unset';
+            window.clearTimeout(focusTimer);
+            document.removeEventListener('keydown', onKeyDown);
+            previouslyFocused?.focus?.();
         };
-    }, [isOpen]);
+    }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
@@ -43,6 +54,11 @@ export const Modal = ({
 
             {/* Modal Box */}
             <div
+                ref={boxRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title || 'Dialog'}
+                tabIndex={-1}
                 className={cn(
                     'animate-modal relative z-10 max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-3xl border p-5 shadow-2xl theme-surface theme-border sm:p-7',
                     maxWidths[maxWidth] || maxWidths.md
@@ -68,7 +84,7 @@ export const Modal = ({
                                 type="button"
                                 aria-label="Tutup"
                                 onClick={onClose}
-                                className="shrink-0 rounded-xl p-2 theme-text-muted theme-surface-hover transition-colors"
+                                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl theme-text-muted theme-surface-hover transition-colors"
                             >
                                 <X className="h-5 w-5" />
                             </button>

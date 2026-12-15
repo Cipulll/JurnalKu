@@ -7,7 +7,9 @@ class ApiError extends Error {
     }
 }
 
-async function request(path, { method = 'GET', body } = {}) {
+const REQUEST_TIMEOUT_MS = 20000;
+
+async function request(path, { method = 'GET', body } = {}, attempt = 0) {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
     const headers = {
         Accept: 'application/json',
@@ -21,12 +23,28 @@ async function request(path, { method = 'GET', body } = {}) {
         headers['Content-Type'] = 'application/json';
     }
 
-    const response = await fetch(path, {
-        method,
-        credentials: 'same-origin',
-        headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    let response;
+    try {
+        response = await fetch(path, {
+            method,
+            credentials: 'same-origin',
+            headers,
+            body: body === undefined ? undefined : JSON.stringify(body),
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+    } catch (error) {
+        // Jaringan putus / server terlalu lama: coba sekali lagi untuk GET.
+        if (method === 'GET' && attempt === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 800));
+            return request(path, { method, body }, 1);
+        }
+        throw new ApiError(
+            navigator.onLine === false
+                ? 'Kamu sedang offline. Periksa koneksi internet, lalu coba lagi.'
+                : 'Koneksi ke server gagal atau terlalu lama. Coba lagi sebentar lagi.',
+            0
+        );
+    }
 
     if (response.status === 204) {
         return null;
@@ -38,6 +56,17 @@ async function request(path, { method = 'GET', body } = {}) {
         : { message: await response.text() };
 
     if (!response.ok) {
+        // Sesi berakhir di tengah pemakaian: beri tahu aplikasi agar
+        // kembali ke halaman masuk dengan pesan yang jelas.
+        if ((response.status === 401 || response.status === 419)
+            && !path.startsWith('/auth/')
+            && path !== '/app-api/bootstrap') {
+            window.dispatchEvent(new CustomEvent('jurnalku:session-expired'));
+        }
+        if (method === 'GET' && response.status >= 500 && attempt === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 800));
+            return request(path, { method, body }, 1);
+        }
         throw new ApiError(
             payload.message || `Permintaan gagal (${response.status}).`,
             response.status,
