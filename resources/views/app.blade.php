@@ -9,8 +9,20 @@
     <title>JurnalKu — Productivity & Finance Hub</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="/build/assets/app-DtdTnOx5.css">
-    <script type="module" src="/build/assets/app-DYZ-9fgX.js"></script>
+    @php
+        // Baca hash aset dari manifest hasil build agar tidak pernah basi
+        // (hash berubah antar-build di Vercel). Fallback: hash terakhir diketahui.
+        $manifestPath = public_path('build/manifest.json');
+        $entry = [];
+        if (is_file($manifestPath)) {
+            $manifest = json_decode((string) file_get_contents($manifestPath), true);
+            $entry = $manifest['resources/js/app.jsx'] ?? [];
+        }
+        $jsFile = $entry['file'] ?? 'assets/app-C_ENQtrq.js';
+        $cssFile = $entry['css'][0] ?? 'assets/app-DtdTnOx5.css';
+    @endphp
+    <link rel="stylesheet" href="/build/{{ $cssFile }}">
+    <script type="module" src="/build/{{ $jsFile }}"></script>
 </head>
 <body>
     <div id="root"></div>
