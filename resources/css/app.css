@@ -52,13 +52,13 @@ button {
 }
 
 /* ============================================================
-   SISTEM TEMA — satu identitas emerald/teal premium.
-   Setiap tema hanya mengubah variabel di bawah ini; semua
-   komponen memakai variabel yang sama sehingga tampilannya
-   selalu kohesif. ID tema & perilaku data-theme tidak berubah.
+   SISTEM TEMA — cukup dua: Terang & Gelap.
+   Satu identitas emerald/teal; tiap tema hanya mengubah
+   variabel di bawah ini, semua komponen memakai variabel
+   yang sama sehingga tampilannya selalu kohesif.
    ============================================================ */
 
-/* Pure Clean (terang, default sistem) — netral sejuk, putih bersih */
+/* Terang (default) — netral sejuk, putih bersih */
 :root {
     --bg-main: #f2f4f3;
     --bg-surface: #ffffff;
@@ -79,71 +79,8 @@ button {
     --shadow-lift: 0 2px 4px rgba(19, 26, 21, 0.05), 0 16px 32px -12px rgba(19, 26, 21, 0.18);
 }
 
-/* Warm Paper / Cream — krem hangat yang terasa */
-[data-theme="warm"] {
-    --bg-main: #f7f1e3;
-    --bg-surface: #fffdf6;
-    --bg-surface-hover: #f1e9d5;
-    --bg-sidebar: #fbf6ea;
-    --border-color: #d9c9a5;
-    --text-primary: #292524;
-    --text-secondary: #4f4a44;
-    --text-muted: #665d4c;
-    --accent: #047857;
-    --accent-strong: #065f46;
-    --accent-soft: #ddf0e7;
-    --accent-ink: #065f46;
-    --accent-ring: rgba(4, 120, 87, 0.16);
-    --grad-from: #047857;
-    --grad-to: #0f766e;
-    --shadow-soft: 0 1px 2px rgba(41, 37, 36, 0.03), 0 6px 18px -12px rgba(41, 37, 36, 0.09);
-    --shadow-lift: 0 2px 4px rgba(41, 37, 36, 0.05), 0 16px 32px -12px rgba(41, 37, 36, 0.2);
-}
-
-/* Sage / Soft Mint — hijau sage yang benar-benar terasa */
-[data-theme="sage"] {
-    --bg-main: #e8eee8;
-    --bg-surface: #f5f8f5;
-    --bg-surface-hover: #e2e9e2;
-    --bg-sidebar: #edf2ed;
-    --border-color: #b1c3b1;
-    --text-primary: #16261b;
-    --text-secondary: #36493d;
-    --text-muted: #3d5a48;
-    --accent: #046c4e;
-    --accent-strong: #065f46;
-    --accent-soft: #e0f2e8;
-    --accent-ink: #065f46;
-    --accent-ring: rgba(4, 108, 78, 0.16);
-    --grad-from: #046c4e;
-    --grad-to: #0d9488;
-    --shadow-soft: 0 1px 2px rgba(22, 38, 27, 0.03), 0 6px 18px -12px rgba(22, 38, 27, 0.08);
-    --shadow-lift: 0 2px 4px rgba(22, 38, 27, 0.05), 0 16px 32px -12px rgba(22, 38, 27, 0.18);
-}
-
-/* Lavender Soft — lilac lembut yang terlihat */
-[data-theme="lavender"] {
-    --bg-main: #eae5f7;
-    --bg-surface: #f8f6fd;
-    --bg-surface-hover: #e7e1f6;
-    --bg-sidebar: #f1edfb;
-    --border-color: #bdb0de;
-    --text-primary: #221a33;
-    --text-secondary: #4c4468;
-    --text-muted: #5c5378;
-    --accent: #7c3aed;
-    --accent-strong: #6d28d9;
-    --accent-soft: #efe8fc;
-    --accent-ink: #5b21b6;
-    --accent-ring: rgba(124, 58, 237, 0.16);
-    --grad-from: #7c3aed;
-    --grad-to: #9333ea;
-    --shadow-soft: 0 1px 2px rgba(34, 26, 51, 0.03), 0 6px 18px -12px rgba(34, 26, 51, 0.08);
-    --shadow-lift: 0 2px 4px rgba(34, 26, 51, 0.05), 0 16px 32px -12px rgba(34, 26, 51, 0.18);
-}
-
-/* Midnight Slate (gelap) — biru-abu sejuk, tiga lapis jelas */
-[data-theme="dark-slate"] {
+/* Gelap — biru-abu sejuk, tiga lapis jelas */
+[data-theme="dark"] {
     --bg-main: #0b1120;
     --bg-surface: #17233c;
     --bg-surface-hover: #1f2d4d;
@@ -163,51 +100,13 @@ button {
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
 }
 
-/* Deep Forest (gelap) — hijau hutan pekat */
-[data-theme="dark-forest"] {
-    --bg-main: #081a10;
-    --bg-surface: #123324;
-    --bg-surface-hover: #18422e;
-    --bg-sidebar: #0b2416;
-    --border-color: #26503a;
-    --text-primary: #ecfdf5;
-    --text-secondary: #b7e4cd;
-    --text-muted: #7fae8d;
-    --accent: #34d399;
-    --accent-strong: #10b981;
-    --accent-soft: rgba(52, 211, 153, 0.13);
-    --accent-ink: #6ee7b7;
-    --accent-ring: rgba(52, 211, 153, 0.22);
-    --grad-from: #10b981;
-    --grad-to: #059669;
-    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px -12px rgba(0, 0, 0, 0.4);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
-}
-
-/* Jet Black OLED (gelap) — hitam murni, hemat daya */
-[data-theme="dark-oled"] {
-    --bg-main: #000000;
-    --bg-surface: #171717;
-    --bg-surface-hover: #232323;
-    --bg-sidebar: #0a0a0a;
-    --border-color: #2c2c2e;
-    --text-primary: #fafafa;
-    --text-secondary: #d4d4d8;
-    --text-muted: #9a9aa2;
-    --accent: #34d399;
-    --accent-strong: #10b981;
-    --accent-soft: rgba(52, 211, 153, 0.14);
-    --accent-ink: #6ee7b7;
-    --accent-ring: rgba(52, 211, 153, 0.25);
-    --grad-from: #10b981;
-    --grad-to: #14b8a6;
-    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px -12px rgba(0, 0, 0, 0.45);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 16px 32px -12px rgba(0, 0, 0, 0.7);
-}
-
 /* Transisi tema yang halus */
 body {
-    background-color: var(--bg-main);
+    background:
+        radial-gradient(ellipse 60% 40% at 100% 0%, var(--accent-soft), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 0% 100%, var(--accent-soft), transparent 55%),
+        var(--bg-main);
+    background-attachment: fixed;
     color: var(--text-primary);
     transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -376,7 +275,7 @@ input[type="date"].field {
     color-scheme: light;
 }
 
-[data-theme^="dark-"] input[type="date"].field {
+[data-theme="dark"] input[type="date"].field {
     color-scheme: dark;
 }
 
@@ -422,19 +321,19 @@ input[type="date"].field {
     color: #7c3aed;
 }
 
-[data-theme^="dark-"] .chip-emerald {
+[data-theme="dark"] .chip-emerald {
     color: #34d399;
 }
 
-[data-theme^="dark-"] .chip-rose {
+[data-theme="dark"] .chip-rose {
     color: #fb7185;
 }
 
-[data-theme^="dark-"] .chip-amber {
+[data-theme="dark"] .chip-amber {
     color: #fbbf24;
 }
 
-[data-theme^="dark-"] .chip-violet {
+[data-theme="dark"] .chip-violet {
     color: #a78bfa;
 }
 
@@ -478,10 +377,6 @@ input[type="date"].field {
 }
 
 /* Opsi tema terpilih */
-.theme-option-selected {
-    border-color: var(--accent) !important;
-    box-shadow: 0 0 0 3px var(--accent-ring);
-}
 
 /* ---------- Animasi masuk ---------- */
 
@@ -722,7 +617,7 @@ input[type="date"].field {
     line-height: 1.55;
 }
 
-[data-theme^="dark-"] .auth-error {
+[data-theme="dark"] .auth-error {
     color: #fda4af;
 }
 
