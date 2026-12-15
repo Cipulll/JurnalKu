@@ -8,7 +8,6 @@ import {
     PieChart,
     PiggyBank,
     Plus,
-    Sparkles,
     Wallet,
     X,
 } from 'lucide-react';
@@ -30,27 +29,23 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
             <button
                 type="button"
                 aria-label="Tutup menu"
-                className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-sm lg:hidden"
+                className="fixed inset-0 z-40 bg-black/50 lg:hidden"
                 onClick={() => setIsMobileOpen(false)}
             />
         )}
         <aside
             className={cn(
-                'theme-sidebar fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col justify-between border-r shadow-xl shadow-black/5 transition-transform duration-300 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0 lg:shadow-none',
+                'theme-sidebar fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col justify-between border-r transition-transform duration-300 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0',
                 isMobileOpen ? 'translate-x-0' : '-translate-x-full'
             )}
         >
             <div className="p-5">
-                <div className="mb-8 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="logo-gradient flex h-11 w-11 items-center justify-center rounded-2xl">
-                            <Sparkles size={20} />
-                        </div>
-                        <div>
-                            <h1 className="font-display text-[19px] font-extrabold tracking-tight theme-text">Jurnal<span className="accent-text">Ku</span></h1>
-                        </div>
+                <div className="mb-9 flex items-start justify-between">
+                    <div>
+                        <h1 className="font-display text-[22px] font-extrabold leading-none tracking-tight theme-text">JurnalKu<span className="theme-text-muted">.</span></h1>
+                        <p className="mt-1.5 text-[11px] theme-text-muted">Tugas, uang, catatan.</p>
                     </div>
-                    <button type="button" aria-label="Tutup menu" onClick={() => setIsMobileOpen(false)} className="rounded-xl p-2 theme-text-muted theme-surface-hover lg:hidden">
+                    <button type="button" aria-label="Tutup menu" onClick={() => setIsMobileOpen(false)} className="-mr-2 flex h-10 w-10 items-center justify-center rounded-lg theme-text-muted theme-surface-hover lg:hidden">
                         <X size={18} />
                     </button>
                 </div>
@@ -64,7 +59,8 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
                     Tambah tugas
                 </button>
 
-                <nav aria-label="Menu utama" className="mt-6 space-y-1">
+                <p className="eyebrow mb-2 mt-8 px-3">Menu</p>
+                <nav aria-label="Menu utama" className="space-y-0.5">
                     {navigationItems.map(({ id, label, icon: Icon }) => (
                         <button
                             key={id}
@@ -75,13 +71,13 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
                                 setIsMobileOpen(false);
                             }}
                             className={cn(
-                                'flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition',
+                                'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition',
                                 activePage === id
                                     ? 'nav-active'
                                     : 'theme-text-secondary theme-surface-hover'
                             )}
                         >
-                            <Icon size={18} className={activePage === id ? '' : 'theme-text-muted'} />
+                            <Icon size={17} strokeWidth={activePage === id ? 2.4 : 2} className={activePage === id ? '' : 'theme-text-muted'} />
                             {label}
                         </button>
                     ))}
@@ -89,13 +85,13 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
             </div>
 
             <div className="border-t p-4 theme-border">
-                <div className="flex items-center gap-3 rounded-2xl px-2 py-2">
+                <div className="flex items-center gap-3 px-1 py-1">
                     <div className="avatar-gradient h-10 w-10 text-sm">{user?.name?.charAt(0)?.toUpperCase() || 'J'}</div>
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold theme-text">{user?.name}</p>
                         <p className="truncate text-xs theme-text-muted">{user?.email}</p>
                     </div>
-                    <button type="button" onClick={onLogout} title="Keluar dari akun" aria-label="Keluar dari akun" className="rounded-xl p-2 theme-text-muted transition hover:bg-rose-500/10 hover:text-rose-600">
+                    <button type="button" onClick={onLogout} title="Keluar dari akun" aria-label="Keluar dari akun" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg theme-text-muted transition hover:bg-rose-500/10 hover:text-rose-600">
                         <LogOut size={16} />
                     </button>
                 </div>

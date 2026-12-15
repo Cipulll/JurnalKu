@@ -9,7 +9,7 @@ export const ThemeSelector = () => {
 
     return (
         <div
-            className="flex items-center gap-1 rounded-full border p-1 theme-border theme-surface"
+            className="flex items-center gap-0.5 rounded-[9px] border p-[3px] theme-border theme-surface"
             role="group"
             aria-label="Pilih tema terang atau gelap"
         >
@@ -24,8 +24,8 @@ export const ThemeSelector = () => {
                         aria-pressed={isSelected}
                         title={`Tema ${t.name}`}
                         className={cn(
-                            'flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all',
-                            isSelected ? 'btn-primary' : 'theme-text-muted theme-surface-hover'
+                            'flex min-h-[34px] items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                            isSelected ? 'bg-[var(--accent)] font-bold text-[var(--on-accent)]' : 'theme-text-muted hover:text-[var(--text-primary)]'
                         )}
                     >
                         <Icon className="h-3.5 w-3.5" />
