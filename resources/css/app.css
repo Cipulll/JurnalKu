@@ -53,49 +53,51 @@ button {
 
 /* ============================================================
    SISTEM TEMA — cukup dua: Terang & Gelap.
-   Satu identitas emerald/teal; tiap tema hanya mengubah
+   Identitas monokrom hitam-putih; tiap tema hanya mengubah
    variabel di bawah ini, semua komponen memakai variabel
    yang sama sehingga tampilannya selalu kohesif.
    ============================================================ */
 
 /* Terang (default) — netral sejuk, putih bersih */
 :root {
-    --bg-main: #f2f4f3;
+    --bg-main: #f4f4f5;
     --bg-surface: #ffffff;
-    --bg-surface-hover: #e9edeb;
-    --bg-sidebar: #f8f9f8;
-    --border-color: #c9d2cb;
-    --text-primary: #131a15;
-    --text-secondary: #47544d;
-    --text-muted: #52635a;
-    --accent: #047857;
-    --accent-strong: #065f46;
-    --accent-soft: #e3f4ec;
-    --accent-ink: #065f46;
-    --accent-ring: rgba(4, 120, 87, 0.16);
-    --grad-from: #047857;
-    --grad-to: #0d9488;
+    --bg-surface-hover: #ececee;
+    --bg-sidebar: #fafafa;
+    --border-color: #d4d4d8;
+    --text-primary: #111113;
+    --text-secondary: #3f3f46;
+    --text-muted: #52525b;
+    --accent: #18181b;
+    --accent-strong: #000000;
+    --accent-soft: #ececee;
+    --accent-ink: #18181b;
+    --accent-ring: rgba(0, 0, 0, 0.14);
+    --grad-from: #27272a;
+    --grad-to: #000000;
+    --on-accent: #ffffff;
     --shadow-soft: 0 1px 2px rgba(19, 26, 21, 0.03), 0 6px 18px -12px rgba(19, 26, 21, 0.08);
     --shadow-lift: 0 2px 4px rgba(19, 26, 21, 0.05), 0 16px 32px -12px rgba(19, 26, 21, 0.18);
 }
 
 /* Gelap — biru-abu sejuk, tiga lapis jelas */
 [data-theme="dark"] {
-    --bg-main: #0b1120;
-    --bg-surface: #17233c;
-    --bg-surface-hover: #1f2d4d;
-    --bg-sidebar: #0f1729;
-    --border-color: #2b3c5e;
-    --text-primary: #f1f5f9;
-    --text-secondary: #c3cede;
-    --text-muted: #8b98ad;
-    --accent: #34d399;
-    --accent-strong: #10b981;
-    --accent-soft: rgba(52, 211, 153, 0.13);
-    --accent-ink: #6ee7b7;
-    --accent-ring: rgba(52, 211, 153, 0.22);
-    --grad-from: #10b981;
-    --grad-to: #14b8a6;
+    --bg-main: #0a0a0b;
+    --bg-surface: #17171a;
+    --bg-surface-hover: #222227;
+    --bg-sidebar: #101012;
+    --border-color: #2e2e33;
+    --text-primary: #fafafa;
+    --text-secondary: #d4d4d8;
+    --text-muted: #a1a1aa;
+    --accent: #fafafa;
+    --accent-strong: #ffffff;
+    --accent-soft: rgba(255, 255, 255, 0.08);
+    --accent-ink: #fafafa;
+    --accent-ring: rgba(255, 255, 255, 0.18);
+    --grad-from: #fafafa;
+    --grad-to: #d4d4d8;
+    --on-accent: #111113;
     --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px -12px rgba(0, 0, 0, 0.4);
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
 }
@@ -174,7 +176,7 @@ body {
     border: 0;
     border-radius: 12px;
     background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-    color: #fff;
+    color: var(--on-accent);
     font-weight: 700;
     box-shadow: 0 6px 16px -6px var(--accent-ring), 0 2px 6px rgba(0, 0, 0, 0.08);
     transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
@@ -287,6 +289,13 @@ input[type="date"].field {
     box-shadow: var(--shadow-soft);
 }
 
+/* Bar progres monokrom (abu bertingkat mengikuti tema) */
+.bar-accent { background-color: var(--accent); }
+.bar-1 { background-color: var(--text-primary); }
+.bar-2 { background-color: var(--text-muted); }
+.bar-3 { background-color: var(--border-color); }
+.bar-4 { background-color: var(--text-secondary); }
+
 /* Chip ikon bundar dengan warna semantik */
 .icon-chip {
     display: flex;
@@ -340,7 +349,7 @@ input[type="date"].field {
 /* Gradien aksen untuk logo & hero */
 .logo-gradient {
     background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-    color: #fff;
+    color: var(--on-accent);
     box-shadow: 0 8px 18px -6px var(--accent-ring);
 }
 
@@ -351,7 +360,7 @@ input[type="date"].field {
     justify-content: center;
     border-radius: 9999px;
     background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-    color: #fff;
+    color: var(--on-accent);
     font-weight: 800;
     box-shadow: 0 4px 10px -2px var(--accent-ring);
 }
@@ -484,7 +493,7 @@ input[type="date"].field {
     place-items: center;
     border-radius: 15px;
     background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-    color: #fff;
+    color: var(--on-accent);
     box-shadow: 0 8px 18px -6px var(--accent-ring);
 }
 
@@ -585,7 +594,7 @@ input[type="date"].field {
     border: 0;
     border-radius: 12px;
     background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-    color: #fff;
+    color: var(--on-accent);
     font-size: 14px;
     font-weight: 700;
     box-shadow: 0 8px 18px -8px var(--accent-ring);
@@ -670,7 +679,7 @@ input[type="date"].field {
     border: 0;
     border-radius: 12px;
     background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-    color: #fff;
+    color: var(--on-accent);
     font-weight: 700;
 }
 
@@ -706,7 +715,7 @@ input[type="date"].field {
         background:
             radial-gradient(ellipse 70% 55% at 85% 0%, rgba(255, 255, 255, 0.18), transparent 55%),
             radial-gradient(ellipse 60% 50% at 0% 100%, rgba(255, 255, 255, 0.1), transparent 50%),
-            linear-gradient(160deg, var(--grad-from), var(--grad-to));
+            linear-gradient(160deg, #27272a, #000000);
         color: #fff;
     }
 

@@ -608,7 +608,7 @@ function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes,
 function TaskRow({ task, onToggle, onRemove, onEdit }) {
     return (
         <div className="group flex items-center gap-3 rounded-2xl px-2.5 py-3 transition theme-surface-hover">
-            <button type="button" aria-label={task.done ? 'Tandai belum selesai' : 'Tandai selesai'} onClick={() => onToggle(task.id)} className={`shrink-0 rounded-full transition ${task.done ? 'text-emerald-500' : 'theme-text-muted'}`}>
+            <button type="button" aria-label={task.done ? 'Tandai belum selesai' : 'Tandai selesai'} onClick={() => onToggle(task.id)} className={`shrink-0 rounded-full transition ${task.done ? 'accent-text' : 'theme-text-muted'}`}>
                 {task.done ? <CheckCircle2 size={21} /> : <Circle size={21} />}
             </button>
             <span className={`min-w-0 flex-1 text-sm ${task.done ? 'text-slate-400 line-through dark:text-slate-500' : 'font-medium theme-text'}`}>{task.title}</span>
@@ -616,7 +616,7 @@ function TaskRow({ task, onToggle, onRemove, onEdit }) {
                 <span className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:inline-flex"><Repeat size={11} />{recurrenceLabel(task.recurrence)}</span>
             )}
             <span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:block">{!task.dueDate ? 'Tanpa tenggat' : task.dueDate === dateKey(today) ? 'Hari ini' : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}</span>
-            {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>}
+            {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-slate-500/10 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>}
             {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-rose-500/10 hover:text-rose-500 focus-visible:opacity-100 group-hover:opacity-100"><Trash2 size={15} /></button>}
         </div>
     );
@@ -631,7 +631,7 @@ function TransactionRow({ item, onRemove, onEdit }) {
             </div>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold theme-text">{item.title}</p><p className="mt-0.5 text-xs theme-text-muted">{item.category} · {formatDate(item.date, { day: 'numeric', month: 'short' })}</p></div>
             <span className={`whitespace-nowrap font-display text-sm font-extrabold tracking-tight ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'theme-text'}`}>{isIncome ? '+' : '−'}{formatRupiah(item.amount)}</span>
-            {onEdit && <button type="button" aria-label={`Ubah ${item.title}`} onClick={() => onEdit('transaction', item)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/10 hover:text-emerald-600"><Pencil size={15} /></button>}
+            {onEdit && <button type="button" aria-label={`Ubah ${item.title}`} onClick={() => onEdit('transaction', item)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
             {onRemove && <button type="button" aria-label={`Hapus ${item.title}`} onClick={() => onRemove(item.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
         </div>
     );
@@ -853,7 +853,7 @@ function NotesPage({ notes, onRemove, onEdit, onAdd }) {
                             <span className="rounded-full px-2.5 py-1 text-[11px] font-bold accent-bg-soft accent-ink">{(note.noteType || 'text') === 'points' ? 'Poin' : 'Kalimat'}</span>
                         </div>
                         <div className="flex items-center gap-0.5">
-                            <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/10 hover:text-emerald-600"><Pencil size={15} /></button>
+                            <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
                             <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemove(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                         </div>
                     </div>
@@ -899,7 +899,7 @@ function ReportsPage({ user, tasks, transactions, notes, budgets, goals }) {
                 </section>
                 <section className="card p-5 sm:p-6">
                     <h2 className="font-display font-extrabold tracking-tight theme-text">Pengeluaran per kategori</h2><p className="mb-5 mt-1 text-xs theme-text-muted">Dari semua transaksi yang dicatat</p>
-                    {categoryEntries.length ? <div className="space-y-4">{categoryEntries.map(([category, amount], index) => <div key={category}><div className="mb-1.5 flex justify-between gap-2 text-xs"><span className="font-semibold theme-text">{category}</span><span className="font-display font-bold theme-text-secondary">{formatRupiah(amount)}</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-500/10"><div className={`h-full rounded-full ${['bg-emerald-500', 'bg-teal-400', 'bg-amber-400', 'bg-violet-400'][index % 4]}`} style={{ width: `${Math.max(4, (amount / Math.max(...categoryEntries.map(([, value]) => value))) * 100)}%` }} /></div></div>)}</div> : <EmptyState icon={Wallet} text="Kategori pengeluaranmu akan muncul setelah ada transaksi." />}
+                    {categoryEntries.length ? <div className="space-y-4">{categoryEntries.map(([category, amount], index) => <div key={category}><div className="mb-1.5 flex justify-between gap-2 text-xs"><span className="font-semibold theme-text">{category}</span><span className="font-display font-bold theme-text-secondary">{formatRupiah(amount)}</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-500/10"><div className={`h-full rounded-full ${['bar-1', 'bar-2', 'bar-4', 'bar-3'][index % 4]}`} style={{ width: `${Math.max(4, (amount / Math.max(...categoryEntries.map(([, value]) => value))) * 100)}%` }} /></div></div>)}</div> : <EmptyState icon={Wallet} text="Kategori pengeluaranmu akan muncul setelah ada transaksi." />}
                 </section>
             </div>
             <section className="card mt-6 p-5 sm:p-6">
@@ -1021,7 +1021,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                                 <div className="mb-4 flex items-start justify-between gap-2">
                                     <div className="icon-chip chip-accent h-10 w-10"><PiggyBank size={18} /></div>
                                     <div className="flex items-center gap-0.5">
-                                        <button type="button" aria-label={`Ubah target ${goal.title}`} onClick={() => openEdit(goal)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>
+                                        <button type="button" aria-label={`Ubah target ${goal.title}`} onClick={() => openEdit(goal)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-slate-500/10 focus-visible:opacity-100 group-hover:opacity-100"><Pencil size={15} /></button>
                                         <button type="button" aria-label={`Hapus target ${goal.title}`} onClick={() => onDeleteGoal(goal.id)} className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-rose-500/10 hover:text-rose-500 focus-visible:opacity-100 group-hover:opacity-100"><Trash2 size={15} /></button>
                                     </div>
                                 </div>
@@ -1029,7 +1029,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                                 {goal.targetDate && <p className="mt-1 text-xs theme-text-muted">Target {formatDate(goal.targetDate, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
                                 <p className="mt-3 font-display text-xl font-extrabold tracking-tight theme-text">{formatRupiah(goal.savedAmount)} <span className="text-sm font-bold theme-text-muted">dari {formatRupiah(goal.targetAmount)}</span></p>
                                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-500/10">
-                                    <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${Math.min(100, percent)}%` }} />
+                                    <div className="bar-accent h-full rounded-full transition-all" style={{ width: `${Math.min(100, percent)}%` }} />
                                 </div>
                                 <p className={`mt-2 text-xs ${reached ? 'font-semibold text-emerald-600 dark:text-emerald-400' : 'theme-text-muted'}`}>
                                     {reached ? `Tercapai · ${percent}%` : `Kurang ${formatRupiah(goal.targetAmount - goal.savedAmount)} · ${percent}%`}
@@ -1217,7 +1217,7 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                                                 <NoteBody note={note} className="mt-0.5" />
                                             </div>
                                             <div className="flex shrink-0 items-center gap-0.5">
-                                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/10 hover:text-emerald-600"><Pencil size={15} /></button>
+                                                <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
                                                 <button type="button" aria-label={`Hapus catatan ${note.title}`} onClick={() => onRemoveNote(note.id)} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>
                                             </div>
                                         </div>
