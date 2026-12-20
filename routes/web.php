@@ -29,6 +29,7 @@ Route::prefix('app-api')->middleware('auth')->group(function (): void {
     Route::delete('/transactions/{transactionId}', [JournalController::class, 'deleteTransaction'])->whereNumber('transactionId');
     Route::post('/notes', [JournalController::class, 'storeNote']);
     Route::patch('/notes/{noteId}', [JournalController::class, 'updateNote'])->whereNumber('noteId');
+    Route::delete('/notes/{noteId}', [JournalController::class, 'deleteNote'])->whereNumber('noteId');
     Route::post('/budgets', [JournalController::class, 'storeBudget']);
     Route::delete('/budgets/{budgetId}', [JournalController::class, 'deleteBudget'])->whereNumber('budgetId');
     Route::post('/goals', [JournalController::class, 'storeGoal']);

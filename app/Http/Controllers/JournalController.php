@@ -224,7 +224,7 @@ class JournalController extends Controller
     {
         $data = $request->validate([
             'category' => ['required', Rule::in(['Makanan', 'Belanja', 'Transportasi', 'Tagihan', 'Lainnya'])],
-            'month' => ['required', 'regex:/^\d{4}-\d{2}$/'],
+            'month' => ['required', 'date_format:Y-m'],
             'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
         ]);
         $budget = $request->user()->budgets()->updateOrCreate(
