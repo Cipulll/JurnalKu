@@ -377,12 +377,11 @@ input[type="date"].field {
     color: var(--accent);
 }
 
-/* Navbar — permukaan tembus pandang dengan blur */
+/* Navbar — latar buram penuh agar konten di bawahnya tidak menembus saat scroll */
 .navbar {
-    background-color: color-mix(in srgb, var(--bg-main) 82%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background-color: var(--bg-main);
     border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 1px 0 var(--border-color);
 }
 
 /* Opsi tema terpilih */

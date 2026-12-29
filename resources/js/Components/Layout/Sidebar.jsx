@@ -57,11 +57,11 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
 
                 <button
                     type="button"
-                    onClick={() => onQuickAction('task')}
+                    onClick={() => onQuickAction(activePage === 'finance' ? 'transaction' : activePage === 'notes' ? 'note' : 'task')}
                     className="btn-primary w-full px-3.5 py-3 text-sm"
                 >
                     <Plus size={17} strokeWidth={2.5} />
-                    Tambah tugas
+                    {activePage === 'finance' ? 'Tambah transaksi' : activePage === 'notes' ? 'Tulis catatan' : 'Tambah tugas'}
                 </button>
 
                 <nav aria-label="Menu utama" className="mt-6 space-y-1">

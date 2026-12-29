@@ -18,8 +18,8 @@
             $manifest = json_decode((string) file_get_contents($manifestPath), true);
             $entry = $manifest['resources/js/app.jsx'] ?? [];
         }
-        $jsFile = $entry['file'] ?? 'assets/app-C_ENQtrq.js';
-        $cssFile = $entry['css'][0] ?? 'assets/app-DtdTnOx5.css';
+        $jsFile = $entry['file'] ?? 'assets/app-BNsy0ebp.js';
+        $cssFile = $entry['css'][0] ?? 'assets/app-Bm0u3OUW.css';
     @endphp
     <link rel="stylesheet" href="/build/{{ $cssFile }}">
     <script type="module" src="/build/{{ $jsFile }}"></script>

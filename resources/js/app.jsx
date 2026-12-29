@@ -78,18 +78,42 @@ const sortNotes = (items) => [...items].sort((a, b) =>
     || String(b.date).localeCompare(String(a.date))
     || b.id - a.id);
 
-function NoteBody({ note, className = '', wide = false }) {
-    if ((note.noteType || 'text') === 'points') {
-        const points = notePoints(note.body);
-        if (points.length) {
-            return (
-                <ul className={`list-disc space-y-1 pl-5 text-sm leading-relaxed theme-text-secondary ${wide && points.length > 6 ? 'sm:columns-2 sm:gap-10 xl:columns-3 [&>li]:break-inside-avoid' : ''} ${className}`}>
-                    {points.map((point, index) => <li key={index}>{point}</li>)}
+const daysOverdue = (task) => {
+    if (!task || task.done || !task.dueDate) return 0;
+    const due = new Date(`${task.dueDate}T00:00:00`);
+    const now = new Date(dateKey(today) + 'T00:00:00');
+    return Math.max(0, Math.round((now - due) / 86400000));
+};
+
+function NoteBody({ note, className = '', wide = false, collapsible = false }) {
+    const [expanded, setExpanded] = useState(false);
+    const isPoints = (note.noteType || 'text') === 'points';
+    const points = isPoints ? notePoints(note.body) : [];
+    const body = String(note.body || '');
+    const isLong = collapsible && (isPoints ? points.length > 6 : body.length > 280 || body.split('\n').length > 4);
+    const toggle = isLong ? (
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)} className="mt-2 text-xs font-bold accent-text transition hover:opacity-80">
+            {expanded ? 'Tutup' : 'Lihat selengkapnya'}
+        </button>
+    ) : null;
+    if (isPoints && points.length) {
+        const visible = isLong && !expanded ? points.slice(0, 6) : points;
+        return (
+            <div className={className}>
+                <ul className={`list-disc space-y-1 pl-5 text-sm leading-relaxed theme-text-secondary ${wide && visible.length > 6 ? 'sm:columns-2 sm:gap-10 xl:columns-3 [&>li]:break-inside-avoid' : ''}`}>
+                    {visible.map((point, index) => <li key={index}>{point}</li>)}
                 </ul>
-            );
-        }
+                {toggle}
+            </div>
+        );
     }
-    return <p className={`whitespace-pre-wrap text-sm leading-relaxed theme-text-secondary ${className}`}>{note.body}</p>;
+    const preview = isLong && !expanded ? `${body.slice(0, 280).trimEnd()}…` : body;
+    return (
+        <div className={className}>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed theme-text-secondary">{preview}</p>
+            {toggle}
+        </div>
+    );
 }
 
 function App() {
@@ -617,6 +641,7 @@ function StatCard({ label, value, icon: Icon, tone, helper }) {
 }
 
 function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes, setActivePage, onQuickAction, toggleTask, onEdit }) {
+    const overdueCount = pendingTasks.filter((task) => daysOverdue(task) > 0).length;
     const greeting = today.getHours() < 11 ? 'Selamat pagi' : today.getHours() < 15 ? 'Selamat siang' : today.getHours() < 18 ? 'Selamat sore' : 'Selamat malam';
 
     return (
@@ -638,7 +663,7 @@ function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes,
 
             <section className="grid items-start gap-6 xl:grid-cols-[1.15fr_0.85fr]">
                 <div className="card p-5 sm:p-6">
-                    <SectionHeading title="Fokus hari ini" helper={`${pendingTasks.length} tugas tertunda`} action="Semua tugas" onAction={() => setActivePage('tasks')} />
+                    <SectionHeading title="Fokus hari ini" helper={overdueCount > 0 ? `${overdueCount} tugas terlambat dari ${pendingTasks.length} tugas belum selesai` : `${pendingTasks.length} tugas belum selesai`} action="Semua tugas" onAction={() => setActivePage('tasks')} />
                     <div className="space-y-1">
                         {tasks.slice(0, 4).map((task) => (
                             <TaskRow key={task.id} task={task} onToggle={toggleTask} onEdit={onEdit} />
@@ -659,6 +684,7 @@ function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes,
 }
 
 function TaskRow({ task, onToggle, onRemove, onEdit }) {
+    const overdue = daysOverdue(task);
     return (
         <div className="group flex items-center gap-3 rounded-2xl px-2.5 py-3 transition theme-surface-hover">
             <button type="button" aria-label={task.done ? 'Tandai belum selesai' : 'Tandai selesai'} onClick={() => onToggle(task.id)} className={`shrink-0 rounded-full transition ${task.done ? 'accent-text' : 'theme-text-muted'}`}>
@@ -668,7 +694,9 @@ function TaskRow({ task, onToggle, onRemove, onEdit }) {
             {task.recurrence && task.recurrence !== 'none' && (
                 <span className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:inline-flex"><Repeat size={11} />{recurrenceLabel(task.recurrence)}</span>
             )}
-            <span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:block">{!task.dueDate ? 'Tanpa tenggat' : task.dueDate === dateKey(today) ? 'Hari ini' : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}</span>
+            {overdue > 0
+                ? <span className="shrink-0 rounded-full bg-rose-500/10 px-2.5 py-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">Terlambat {overdue} hari</span>
+                : <span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:block">{!task.dueDate ? 'Tanpa tenggat' : task.dueDate === dateKey(today) ? 'Hari ini' : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}</span>}
             {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
             {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
         </div>
@@ -703,7 +731,7 @@ function TasksPage({ tasks, onToggle, onRemove, onEdit, onAdd, onClearDone }) {
     const done = tasks.filter((task) => task.done);
     return (
         <div>
-            <PageIntro title="Daftar tugas" text="Kamu tidak harus menyelesaikan semuanya sekaligus." action="Tambah tugas" onAction={onAdd} />
+            <PageIntro title="Tugas" text="Kamu tidak harus menyelesaikan semuanya sekaligus." action="Tambah tugas" onAction={onAdd} />
             <div className="grid items-start gap-6 lg:grid-cols-2">
                 <section className="card p-5 sm:p-6">
                     <div className="mb-3 flex items-center justify-between"><h2 className="font-display font-extrabold tracking-tight theme-text">Perlu dikerjakan</h2><span className="rounded-full px-2.5 py-1 text-xs font-bold accent-bg-soft accent-ink">{open.length}</span></div>
@@ -743,7 +771,7 @@ function FinancePage({ transactions, budgets, onRemove, onEdit, onAdd, onSaveBud
     const filterHelper = isCurrentMonth ? `${monthLabel(monthFilter)} · mulai dari nol tiap awal bulan` : monthLabel(monthFilter);
     return (
         <div>
-            <PageIntro title="Catatan keuangan" text="Otomatis mulai dari nol tiap awal bulan. Data bulan sebelumnya tidak dihapus—lihat lagi lewat pilihan bulan di bawah." action="Tambah transaksi" onAction={onAdd} />
+            <PageIntro title="Keuangan" text="Otomatis mulai dari nol tiap awal bulan. Data bulan sebelumnya tidak dihapus—lihat lagi lewat pilihan bulan di bawah." action="Tambah transaksi" onAction={onAdd} />
             <div className="mb-6 grid gap-4 sm:grid-cols-3">
                 <StatCard label={`Pemasukan ${periodLabel}`} value={formatRupiah(totalIncome)} icon={ArrowDownLeft} tone="chip-emerald" helper={filterHelper} />
                 <StatCard label={`Pengeluaran ${periodLabel}`} value={formatRupiah(totalExpenses)} icon={ArrowUpRight} tone="chip-rose" helper={filterHelper} />
@@ -787,9 +815,11 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
     }, [transactions]);
 
     const budgetFor = (category) => budgets.find((item) => item.category === category && item.month === currentMonth);
-    const totalBudget = expenseCategories.reduce((sum, category) => sum + (budgetFor(category)?.amount || 0), 0);
-    const totalSpent = expenseCategories.reduce((sum, category) => sum + (spentByCategory[category] || 0), 0);
+    const budgetedCategories = expenseCategories.filter((category) => budgetFor(category));
+    const totalBudget = budgetedCategories.reduce((sum, category) => sum + budgetFor(category).amount, 0);
+    const totalSpent = budgetedCategories.reduce((sum, category) => sum + (spentByCategory[category] || 0), 0);
     const totalPercent = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+    const budgetIncomplete = budgetedCategories.length < expenseCategories.length;
 
     const openBudget = (category) => {
         const existing = budgetFor(category);
@@ -822,8 +852,9 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
             </div>
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl accent-bg-soft p-4">
                 <div>
-                    <p className="text-xs font-semibold theme-text-secondary">Total terpakai dari total anggaran</p>
+                    <p className="text-xs font-semibold theme-text-secondary">Terpakai dari kategori yang anggarannya diatur{budgetIncomplete && totalBudget > 0 ? ` (${budgetedCategories.length} dari ${expenseCategories.length} kategori)` : ''}</p>
                     <p className="mt-1 font-display text-xl font-extrabold tracking-tight theme-text">{formatRupiah(totalSpent)} <span className="text-sm font-bold theme-text-muted">dari {formatRupiah(totalBudget)}</span></p>
+                    {budgetIncomplete && totalBudget > 0 && <p className="mt-1 text-xs theme-text-muted">Anggaran belum lengkap, jadi angka ini hanya menghitung kategori yang sudah diatur.</p>}
                 </div>
                 <p className={`font-display text-lg font-extrabold tracking-tight ${totalBudget > 0 && totalPercent >= 100 ? 'text-rose-600 dark:text-rose-400' : 'theme-text'}`}>{totalBudget > 0 ? `${totalPercent}%` : 'Belum ada anggaran'}</p>
             </div>
@@ -892,7 +923,7 @@ function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
     ];
     return (
         <div>
-            <PageIntro title="Catatan" text="Tidak perlu sempurna. Tulis saja apa yang sedang ada di pikiran." action="Tulis catatan" onAction={onAdd} />
+            <PageIntro title="Catatanmu" text="Tidak perlu sempurna. Tulis saja apa yang sedang ada di pikiran." action="Tulis catatan" onAction={onAdd} />
             <div className="mb-5 inline-flex gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Filter tipe catatan">
                 {tabs.map((tab) => (
                     <button key={tab.value} type="button" aria-pressed={filter === tab.value} onClick={() => setFilter(tab.value)} className={`rounded-lg px-3.5 py-1.5 text-sm font-bold transition ${filter === tab.value ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>{tab.label}</button>
@@ -913,7 +944,7 @@ function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
                         </div>
                     </div>
                     <h2 className="font-display font-extrabold tracking-tight theme-text">{note.title}</h2>
-                    <NoteBody note={note} className="mt-2" wide={filtered.length === 1} />
+                    <NoteBody note={note} className="mt-2" wide={filtered.length === 1} collapsible />
                     <p className="mt-5 flex items-center gap-1.5 border-t pt-4 text-xs theme-text-muted theme-border"><Clock3 size={13} />{formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                 </article>
             ))}</div> : <div className="card p-10"><EmptyState icon={BookOpen} text={notes.length ? 'Tidak ada catatan dengan tipe ini.' : 'Belum ada catatan. Sisihkan waktu sejenak untuk menulis.'} /></div>}
@@ -937,12 +968,15 @@ function ReportsPage({ user, tasks, transactions, notes, budgets, goals }) {
     const maxValue = Math.max(1, ...monthly.flatMap((item) => [item.income, item.expenses]));
     const expensesByCategory = transactions.filter((item) => item.type === 'expense').reduce((groups, item) => ({ ...groups, [item.category]: (groups[item.category] || 0) + item.amount }), {});
     const categoryEntries = Object.entries(expensesByCategory).sort((a, b) => b[1] - a[1]);
+    const fourteenDaysAgo = dateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 13));
+    const recentExpenses = transactions.filter((item) => item.type === 'expense' && item.date >= fourteenDaysAgo && item.date <= dateKey(today));
+    const hasRecentExpenses = recentExpenses.length > 0;
     return (
         <div>
             <PageIntro title="Laporan keuangan" text="Angka hanya cerita—gunakan untuk melihat kebiasaan, bukan menghakimi diri." />
             <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_0.7fr]">
                 <section className="card p-5 sm:p-6">
-                    <div className="mb-7"><h2 className="font-display font-extrabold tracking-tight theme-text">Arus uang</h2><p className="mt-1 text-xs theme-text-muted">Pemasukan dan pengeluaran enam bulan terakhir</p></div>
+                    <div className="mb-7"><h2 className="font-display font-extrabold tracking-tight theme-text">Arus uang</h2><p className="mt-1 text-xs theme-text-muted">Pemasukan dan pengeluaran enam bulan terakhir</p>{!hasRecentExpenses && <p className="mt-2 rounded-xl accent-bg-soft px-3 py-2 text-xs font-semibold theme-text-secondary">Tidak ada pengeluaran dalam 14 hari terakhir.</p>}</div>
                     <div className="flex h-52 items-end justify-around gap-3 border-b pb-2 theme-border">
                         {monthly.map((item) => <div key={item.label} className="flex h-full flex-1 items-end justify-center gap-1.5">
                             <div title={`Pemasukan ${formatRupiah(item.income)}`} className="w-4 rounded-t-lg bg-emerald-500/90 transition-all hover:bg-emerald-500 sm:w-7" style={{ height: `${Math.max(item.income ? 8 : 2, (item.income / maxValue) * 100)}%` }} />
@@ -1269,7 +1303,7 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                                             <div className="icon-chip chip-accent mt-0.5 h-9 w-9"><BookOpen size={16} /></div>
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-sm font-semibold theme-text">{note.title}</p>
-                                                <NoteBody note={note} className="mt-0.5" />
+                                                <NoteBody note={note} className="mt-0.5" collapsible />
                                             </div>
                                             <div className="flex shrink-0 items-center gap-0.5">
                                                 <button type="button" aria-label={`Ubah catatan ${note.title}`} onClick={() => onEdit('note', note)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>
