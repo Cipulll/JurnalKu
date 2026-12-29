@@ -1,5 +1,9 @@
 # JurnalKu
 
+**Live demo:** https://jurnal-ku-orcin.vercel.app
+
+Aplikasi keuangan, tugas, dan catatan pribadi (Laravel 12 + React 18, PostgreSQL di Neon, deploy di Vercel).
+
 JurnalKu is a Laravel 12 and React application for personal tasks, financial transactions, and journal entries. Data belongs to the signed-in account and is stored in SQLite by default.
 
 ## Requirements
