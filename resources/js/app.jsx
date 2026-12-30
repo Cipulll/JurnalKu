@@ -20,9 +20,11 @@ import {
     PinOff,
     Plus,
     Repeat,
+    Search,
     Sparkles,
     Trash2,
     Wallet,
+    X,
 } from 'lucide-react';
 import { Sidebar } from './Components/Layout/Sidebar';
 import { Navbar } from './Components/Layout/Navbar';
@@ -1027,7 +1029,14 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
 
 function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
     const [filter, setFilter] = useState('all');
-    const filtered = filter === 'all' ? notes : notes.filter((note) => (note.noteType || 'text') === filter);
+    const [query, setQuery] = useState('');
+    const keyword = query.trim().toLowerCase();
+    const filtered = notes.filter((note) => {
+        if (filter !== 'all' && (note.noteType || 'text') !== filter) return false;
+        if (!keyword) return true;
+        const haystack = `${note.title || ''}\n${note.body || ''}`.toLowerCase();
+        return keyword.split(/\s+/).every((word) => haystack.includes(word));
+    });
     const tabs = [
         { value: 'all', label: 'Semua' },
         { value: 'text', label: 'Kalimat' },
@@ -1036,10 +1045,29 @@ function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
     return (
         <div>
             <PageIntro title="Catatanmu" text="Tidak perlu sempurna. Tulis saja apa yang sedang ada di pikiran." action="Tulis catatan" onAction={onAdd} />
-            <div className="mb-5 inline-flex gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Filter tipe catatan">
-                {tabs.map((tab) => (
-                    <button key={tab.value} type="button" aria-pressed={filter === tab.value} onClick={() => setFilter(tab.value)} className={`rounded-lg px-3.5 py-1.5 text-sm font-bold transition ${filter === tab.value ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>{tab.label}</button>
-                ))}
+            <div className="mb-5 flex flex-wrap items-center gap-3">
+                <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
+                    <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder="Cari judul atau isi catatan…"
+                        aria-label="Cari catatan"
+                        className="field py-2.5 pl-10 pr-10 text-sm"
+                    />
+                    {query && (
+                        <button type="button" aria-label="Bersihkan pencarian" title="Bersihkan pencarian" onClick={() => setQuery('')} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10">
+                            <X size={15} />
+                        </button>
+                    )}
+                </div>
+                <div className="inline-flex gap-1 rounded-xl border p-1 theme-border" role="group" aria-label="Filter tipe catatan">
+                    {tabs.map((tab) => (
+                        <button key={tab.value} type="button" aria-pressed={filter === tab.value} onClick={() => setFilter(tab.value)} className={`rounded-lg px-3.5 py-1.5 text-sm font-bold transition ${filter === tab.value ? 'accent-bg-soft accent-ink' : 'theme-text-muted'}`}>{tab.label}</button>
+                    ))}
+                </div>
+                {keyword && <p className="text-xs font-semibold theme-text-muted" role="status">{filtered.length} hasil untuk “{query.trim()}”</p>}
             </div>
             {filtered.length ? <div className={`grid items-start gap-4 ${filtered.length === 1 ? '' : filtered.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'}`}>{filtered.map((note) => (
                 <article key={note.id} className="card group relative p-5 sm:p-6">
@@ -1059,7 +1087,7 @@ function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
                     <NoteBody note={note} className="mt-2" wide={filtered.length === 1} collapsible />
                     <p className="mt-5 flex items-center gap-1.5 border-t pt-4 text-xs theme-text-muted theme-border"><Clock3 size={13} />{formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                 </article>
-            ))}</div> : <div className="card p-10"><EmptyState icon={BookOpen} text={notes.length ? 'Tidak ada catatan dengan tipe ini.' : 'Belum ada catatan. Sisihkan waktu sejenak untuk menulis.'} /></div>}
+            ))}</div> : <div className="card p-10"><EmptyState icon={BookOpen} text={keyword ? `Tidak ada catatan yang cocok dengan “${query.trim()}”. Coba kata lain, atau bersihkan pencarian.` : notes.length ? 'Tidak ada catatan dengan tipe ini.' : 'Belum ada catatan. Sisihkan waktu sejenak untuk menulis.'} />{keyword && <div className="mt-4 text-center"><button type="button" onClick={() => setQuery('')} className="rounded-lg px-3.5 py-2 text-sm font-bold accent-bg-soft accent-ink transition hover:opacity-80">Bersihkan pencarian</button></div>}</div>}
         </div>
     );
 }
