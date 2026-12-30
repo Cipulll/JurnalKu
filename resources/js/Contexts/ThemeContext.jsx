@@ -41,6 +41,8 @@ export const ThemeProvider = ({ children }) => {
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', theme === 'dark' ? '#0a0a0b' : '#f4f4f5');
         // Simpan hasil migrasi tema lama agar konsisten kunjungan berikutnya.
         localStorage.setItem('jurnalku_theme', theme);
     }, [theme]);

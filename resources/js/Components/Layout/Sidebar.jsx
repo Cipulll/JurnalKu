@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
     CalendarDays,
     CheckSquare,
@@ -24,7 +24,22 @@ const navigationItems = [
     { id: 'reports', label: 'Laporan', icon: PieChart },
 ];
 
-export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOpen, onQuickAction, user, onLogout }) => (
+export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOpen, onQuickAction, user, onLogout }) => {
+    // Menu HP terbuka: kunci scroll latar dan tutup dengan Escape.
+    useEffect(() => {
+        if (!isMobileOpen) return undefined;
+        document.body.style.overflow = 'hidden';
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') setIsMobileOpen(false);
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = 'unset';
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [isMobileOpen, setIsMobileOpen]);
+
+    return (
     <>
         {isMobileOpen && (
             <button
@@ -102,4 +117,5 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
             </div>
         </aside>
     </>
-);
+    );
+};

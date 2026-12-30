@@ -80,11 +80,18 @@ class JournalController extends Controller
         $payload = $this->taskPayload($task);
 
         if (! $wasDone && $task->is_completed && $task->recurrence !== 'none') {
-            $base = $task->due_date ? $task->due_date->copy() : now()->startOfDay();
+            $today = now('Asia/Jakarta')->startOfDay();
+            $base = $task->due_date ? $task->due_date->copy()->startOfDay() : $today->copy();
+            // Tugas berulang yang telat diselesaikan: kemunculan berikutnya
+            // dihitung dari hari ini, bukan langsung ikut terlambat.
+            if ($base->lt($today)) {
+                $base = $today->copy();
+            }
             $nextDate = match ($task->recurrence) {
                 'daily' => $base->addDay(),
                 'weekly' => $base->addWeek(),
-                'monthly' => $base->addMonth(),
+                // addMonthNoOverflow: 31 Jan -> 28 Feb, bukan lompat ke Maret.
+                'monthly' => $base->addMonthNoOverflow(),
                 default => null,
             };
             if ($nextDate) {
@@ -112,7 +119,7 @@ class JournalController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:160'],
-            'category' => ['required', 'string', 'max:80'],
+            'category' => ['required', Rule::in(['Gaji', 'Freelance', 'Investasi', 'Makanan', 'Belanja', 'Transportasi', 'Tagihan', 'Lainnya'])],
             'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
             'type' => ['required', Rule::in(['income', 'expense'])],
             'date' => ['required', 'date'],
@@ -127,7 +134,7 @@ class JournalController extends Controller
         $transaction = $request->user()->transactions()->findOrFail($transactionId);
         $data = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:160'],
-            'category' => ['sometimes', 'required', 'string', 'max:80'],
+            'category' => ['sometimes', 'required', Rule::in(['Gaji', 'Freelance', 'Investasi', 'Makanan', 'Belanja', 'Transportasi', 'Tagihan', 'Lainnya'])],
             'amount' => ['sometimes', 'required', 'integer', 'min:1', 'max:999999999999'],
             'type' => ['sometimes', 'required', Rule::in(['income', 'expense'])],
             'date' => ['sometimes', 'required', 'date'],

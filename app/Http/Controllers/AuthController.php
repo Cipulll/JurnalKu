@@ -25,6 +25,7 @@ class AuthController extends Controller
             'password' => Hash::make($data['password']),
         ]);
 
+        Auth::guard()->setRememberDuration(60 * 24 * 30);
         Auth::login($user, true);
         $request->session()->regenerate();
 

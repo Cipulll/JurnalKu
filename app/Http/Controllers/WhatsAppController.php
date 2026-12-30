@@ -54,7 +54,11 @@ class WhatsAppController extends Controller
                 return response('Forbidden', 403);
             }
         } else {
-            Log::warning('WHATSAPP_APP_SECRET kosong, signature webhook tidak diverifikasi (mode dev).');
+            // Fail closed: tanpa secret, siapa pun bisa memalsukan pesan
+            // dan mencatat transaksi atas nama nomor orang lain.
+            Log::warning('Webhook WhatsApp ditolak: WHATSAPP_APP_SECRET belum disetel.');
+
+            return response('Forbidden', 403);
         }
 
         $payload = json_decode($rawBody, true);

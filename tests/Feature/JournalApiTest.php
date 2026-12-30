@@ -12,7 +12,7 @@ class JournalApiTest extends TestCase
 
     public function test_journal_data_requires_an_authenticated_user(): void
     {
-        $this->getJson('/api/bootstrap')->assertUnauthorized();
+        $this->getJson('/app-api/bootstrap')->assertUnauthorized();
     }
 
     public function test_a_user_can_register_and_manage_journal_data(): void
@@ -24,7 +24,7 @@ class JournalApiTest extends TestCase
             'password_confirmation' => 'rahasia-aman-123',
         ])->assertCreated()->assertJsonPath('user.name', 'Rani');
 
-        $task = $this->postJson('/api/tasks', [
+        $task = $this->postJson('/app-api/tasks', [
             'title' => 'Selesaikan satu hal',
             'date' => '2026-10-21',
         ])->assertCreated()
@@ -32,11 +32,11 @@ class JournalApiTest extends TestCase
             ->assertJsonPath('done', false)
             ->json();
 
-        $this->patchJson('/api/tasks/'.$task['id'], ['done' => true])
+        $this->patchJson('/app-api/tasks/'.$task['id'], ['done' => true])
             ->assertOk()
             ->assertJsonPath('done', true);
 
-        $transaction = $this->postJson('/api/transactions', [
+        $transaction = $this->postJson('/app-api/transactions', [
             'title' => 'Kopi',
             'category' => 'Makanan',
             'amount' => 25000,
@@ -47,7 +47,7 @@ class JournalApiTest extends TestCase
             ->assertJsonPath('type', 'expense')
             ->json();
 
-        $note = $this->postJson('/api/notes', [
+        $note = $this->postJson('/app-api/notes', [
             'title' => 'Hari yang baik',
             'body' => 'Satu langkah kecil tetap berarti.',
             'date' => '2026-10-21',
@@ -55,16 +55,16 @@ class JournalApiTest extends TestCase
             ->assertJsonPath('body', 'Satu langkah kecil tetap berarti.')
             ->json();
 
-        $this->getJson('/api/bootstrap')
+        $this->getJson('/app-api/bootstrap')
             ->assertOk()
             ->assertJsonPath('user.email', 'rani@example.com')
             ->assertJsonCount(1, 'tasks')
             ->assertJsonCount(1, 'transactions')
             ->assertJsonCount(1, 'notes');
 
-        $this->deleteJson('/api/tasks/'.$task['id'])->assertNoContent();
-        $this->deleteJson('/api/transactions/'.$transaction['id'])->assertNoContent();
-        $this->deleteJson('/api/notes/'.$note['id'])->assertNoContent();
+        $this->deleteJson('/app-api/tasks/'.$task['id'])->assertNoContent();
+        $this->deleteJson('/app-api/transactions/'.$transaction['id'])->assertNoContent();
+        $this->deleteJson('/app-api/notes/'.$note['id'])->assertNoContent();
     }
 
     public function test_users_cannot_access_another_users_records(): void
@@ -77,17 +77,17 @@ class JournalApiTest extends TestCase
         $otherUser = User::factory()->create();
 
         $this->actingAs($otherUser)
-            ->getJson('/api/bootstrap')
+            ->getJson('/app-api/bootstrap')
             ->assertOk()
             ->assertJsonCount(0, 'tasks');
 
-        $this->deleteJson('/api/tasks/'.$task->id)->assertNotFound();
+        $this->deleteJson('/app-api/tasks/'.$task->id)->assertNotFound();
     }
 
     public function test_invalid_transactions_return_validation_errors(): void
     {
         $this->actingAs(User::factory()->create())
-            ->postJson('/api/transactions', [
+            ->postJson('/app-api/transactions', [
                 'title' => '',
                 'category' => 'Makanan',
                 'amount' => -1,

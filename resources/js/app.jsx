@@ -66,7 +66,12 @@ const downloadFile = (filename, content, type) => {
     link.remove();
     URL.revokeObjectURL(url);
 };
-const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+const csvCell = (value) => {
+    const text = String(value ?? '');
+    // Cegah formula injection saat CSV dibuka di spreadsheet.
+    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return `"${safe.replace(/"/g, '""')}"`;
+};
 
 const notePoints = (body) => String(body || '')
     .split('\n')
@@ -77,6 +82,15 @@ const sortNotes = (items) => [...items].sort((a, b) =>
     Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
     || String(b.date).localeCompare(String(a.date))
     || b.id - a.id);
+
+// Urutan lokal disamakan dengan urutan dari server agar daftar tidak
+// berubah posisi setelah halaman dimuat ulang.
+const sortTasks = (items) => [...items].sort((a, b) =>
+    Number(Boolean(a.done)) - Number(Boolean(b.done))
+    || String(a.dueDate || '9999-12-31').localeCompare(String(b.dueDate || '9999-12-31'))
+    || b.id - a.id);
+const sortTransactions = (items) => [...items].sort((a, b) =>
+    String(b.date).localeCompare(String(a.date)) || b.id - a.id);
 
 const daysOverdue = (task) => {
     if (!task || task.done || !task.dueDate) return 0;
@@ -177,6 +191,21 @@ function App() {
         };
     }, []);
 
+    // Tab yang dibiarkan terbuka melewati tengah malam (apalagi ganti
+    // bulan) harus memuat ulang agar "hari ini"/"bulan ini" tidak basi.
+    useEffect(() => {
+        const loadedDay = dateKey(today);
+        const checkDay = () => {
+            if (dateKey(new Date()) !== loadedDay) window.location.reload();
+        };
+        document.addEventListener('visibilitychange', checkDay);
+        window.addEventListener('focus', checkDay);
+        return () => {
+            document.removeEventListener('visibilitychange', checkDay);
+            window.removeEventListener('focus', checkDay);
+        };
+    }, []);
+
     useEffect(() => {
         const onSessionExpired = () => {
             setUser(null);
@@ -223,7 +252,7 @@ function App() {
     const openEdit = (kind, item) => {
         setFormError('');
         if (kind === 'task') {
-            setForm({ title: item.title, body: '', amount: '', date: item.dueDate || dateKey(today), category: 'Makanan', type: 'expense', recurrence: item.recurrence || 'none', noteType: 'text' });
+            setForm({ title: item.title, body: '', amount: '', date: item.dueDate || '', category: 'Makanan', type: 'expense', recurrence: item.recurrence || 'none', noteType: 'text' });
         } else if (kind === 'transaction') {
             setForm({ title: item.title, body: '', amount: String(item.amount), date: item.date, category: item.category, type: item.type, recurrence: 'none', noteType: 'text' });
         } else {
@@ -242,11 +271,11 @@ function App() {
         try {
             if (modalAction === 'task') {
                 if (editingItem) {
-                    const updated = await api.updateTask(editingItem.id, { title: form.title.trim(), date: form.date, recurrence: form.recurrence });
-                    setTasks((items) => items.map((item) => item.id === editingItem.id ? updated : item));
+                    const updated = await api.updateTask(editingItem.id, { title: form.title.trim(), date: form.date || null, recurrence: form.recurrence });
+                    setTasks((items) => sortTasks(items.map((item) => item.id === editingItem.id ? updated : item)));
                 } else {
-                    const task = await api.createTask({ title: form.title.trim(), date: form.date, recurrence: form.recurrence });
-                    setTasks((items) => [task, ...items]);
+                    const task = await api.createTask({ title: form.title.trim(), date: form.date || null, recurrence: form.recurrence });
+                    setTasks((items) => sortTasks([task, ...items]));
                 }
             } else if (modalAction === 'transaction') {
                 const payload = {
@@ -258,10 +287,10 @@ function App() {
                 };
                 if (editingItem) {
                     const updated = await api.updateTransaction(editingItem.id, payload);
-                    setTransactions((items) => items.map((item) => item.id === editingItem.id ? updated : item));
+                    setTransactions((items) => sortTransactions(items.map((item) => item.id === editingItem.id ? updated : item)));
                 } else {
                     const transaction = await api.createTransaction(payload);
-                    setTransactions((items) => [transaction, ...items]);
+                    setTransactions((items) => sortTransactions([transaction, ...items]));
                 }
             } else if (modalAction === 'note') {
                 if (editingItem) {
@@ -301,7 +330,7 @@ function App() {
             const updated = await api.updateTask(id, { done: !task.done });
             setTasks((items) => {
                 const mapped = items.map((item) => item.id === id ? updated : item);
-                return updated.nextTask ? [updated.nextTask, ...mapped] : mapped;
+                return sortTasks(updated.nextTask ? [updated.nextTask, ...mapped] : mapped);
             });
             setRequestError('');
         } catch (error) {
@@ -528,6 +557,7 @@ function App() {
                         <input
                             autoFocus
                             required
+                            maxLength="160"
                             value={form.title}
                             onChange={(event) => setForm({ ...form, title: event.target.value })}
                             placeholder={modalAction === 'task' ? 'Contoh: Olahraga 20 menit' : modalAction === 'note' ? 'Apa yang ingin kamu ingat?' : 'Contoh: Makan siang'}
@@ -538,7 +568,7 @@ function App() {
                         <div className="grid grid-cols-2 gap-3">
                             <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                                 Jumlah (Rp)
-                                <input type="number" inputMode="numeric" min="1" required value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                                <input type="number" inputMode="numeric" min="1" step="1" required value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                             </label>
                             <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                                 Kategori
@@ -560,16 +590,15 @@ function App() {
                     {modalAction === 'note' && (
                         <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                             Isi catatan
-                            <textarea required rows="10" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} placeholder={form.noteType === 'points' ? 'Satu poin per baris, contoh:\n- Ban depan Honda Rp280.000\n- Sisa: oli gardan, kampas ganda' : 'Tulis dengan bebas...'} className="field min-h-[240px] resize-y px-4 py-3.5 text-[15px] font-normal leading-relaxed sm:min-h-[320px]" />
+                            <textarea required rows="10" maxLength="10000" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} placeholder={form.noteType === 'points' ? 'Satu poin per baris, contoh:\n- Ban depan Honda Rp280.000\n- Sisa: oli gardan, kampas ganda' : 'Tulis dengan bebas...'} className="field min-h-[240px] resize-y px-4 py-3.5 text-[15px] font-normal leading-relaxed sm:min-h-[320px]" />
                             <span className="block text-[11px] font-normal theme-text-muted">{form.noteType === 'points' ? 'Setiap baris jadi satu poin. Tanda - atau • di awal baris boleh dipakai, boleh juga tidak.' : 'Tulis bebas seperti kalimat biasa.'}</span>
                         </label>
                     )}
-                    {modalAction !== 'note' && (
-                        <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
-                            Tanggal
-                            <input type="date" required value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} className="field px-3.5 py-3 text-sm font-normal" />
-                        </label>
-                    )}
+                    <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
+                        {modalAction === 'task' ? 'Tanggal (opsional)' : 'Tanggal'}
+                        <input type="date" required={modalAction !== 'task'} value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} className="field px-3.5 py-3 text-sm font-normal" />
+                        {modalAction === 'task' && <span className="block text-[11px] font-normal theme-text-muted">Kosongkan kalau tugas ini belum punya tenggat.</span>}
+                    </label>
                     {modalAction === 'task' && (
                         <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                             Berulang
@@ -665,10 +694,10 @@ function Dashboard({ income, expenses, pendingTasks, tasks, transactions, notes,
                 <div className="card p-5 sm:p-6">
                     <SectionHeading title="Fokus hari ini" helper={overdueCount > 0 ? `${overdueCount} tugas terlambat dari ${pendingTasks.length} tugas belum selesai` : `${pendingTasks.length} tugas belum selesai`} action="Semua tugas" onAction={() => setActivePage('tasks')} />
                     <div className="space-y-1">
-                        {tasks.slice(0, 4).map((task) => (
+                        {pendingTasks.slice(0, 4).map((task) => (
                             <TaskRow key={task.id} task={task} onToggle={toggleTask} onEdit={onEdit} />
                         ))}
-                        {tasks.length === 0 && <EmptyState icon={CheckCircle2} text="Belum ada tugas. Mulai dari satu hal kecil." />}
+                        {pendingTasks.length === 0 && <EmptyState icon={CheckCircle2} text={tasks.length ? 'Semua tugas sudah selesai. Nikmati jedanya.' : 'Belum ada tugas. Mulai dari satu hal kecil.'} />}
                     </div>
                 </div>
                 <div className="card p-5 sm:p-6">
@@ -695,7 +724,7 @@ function TaskRow({ task, onToggle, onRemove, onEdit }) {
                 <span className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:inline-flex"><Repeat size={11} />{recurrenceLabel(task.recurrence)}</span>
             )}
             {overdue > 0
-                ? <span className="shrink-0 rounded-full bg-rose-500/10 px-2.5 py-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">Terlambat {overdue} hari</span>
+                ? <span className="shrink-0 whitespace-nowrap rounded-full bg-rose-500/10 px-2 py-1 text-[10px] font-bold text-rose-600 dark:text-rose-400 sm:px-2.5 sm:text-[11px]">Terlambat {overdue} hari</span>
                 : <span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold theme-text-muted accent-bg-soft sm:block">{!task.dueDate ? 'Tanpa tenggat' : task.dueDate === dateKey(today) ? 'Hari ini' : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}</span>}
             {onEdit && <button type="button" aria-label={`Ubah ${task.title}`} onClick={() => onEdit('task', task)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-500/10"><Pencil size={15} /></button>}
             {onRemove && <button type="button" aria-label={`Hapus ${task.title}`} onClick={() => onRemove(task.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"><Trash2 size={15} /></button>}
@@ -707,7 +736,7 @@ function TransactionRow({ item, onRemove, onEdit }) {
     const isIncome = item.type === 'income';
     return (
         <div className="group flex items-center gap-3 rounded-2xl px-1 py-2 transition theme-surface-hover">
-            <div className={`icon-chip h-10 w-10 ${isIncome ? 'chip-emerald' : 'chip-rose'}`}>
+            <div className={`icon-chip h-10 w-10 max-[420px]:hidden ${isIncome ? 'chip-emerald' : 'chip-rose'}`}>
                 {isIncome ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}
             </div>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold theme-text">{item.title}</p><p className="mt-0.5 text-xs theme-text-muted">{item.category} · {formatDate(item.date, { day: 'numeric', month: 'short' })}</p></div>
@@ -895,7 +924,7 @@ function BudgetSection({ transactions, budgets, onSave, onRequestDelete }) {
                 <form onSubmit={saveBudget} className="space-y-4">
                     <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Anggaran (Rp)
-                        <input type="number" inputMode="numeric" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                        <input type="number" inputMode="numeric" min="1" step="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
                     {error && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
                     <div className="flex items-center justify-between gap-2 pt-2">
@@ -931,8 +960,8 @@ function NotesPage({ notes, onRemove, onEdit, onAdd, onTogglePin }) {
             </div>
             {filtered.length ? <div className={`grid items-start gap-4 ${filtered.length === 1 ? '' : filtered.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'}`}>{filtered.map((note) => (
                 <article key={note.id} className="card group relative p-5 sm:p-6">
-                    <div className="mb-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <div className="icon-chip chip-accent h-10 w-10"><BookOpen size={18} /></div>
                             <span className="rounded-full px-2.5 py-1 text-[11px] font-bold accent-bg-soft accent-ink">{(note.noteType || 'text') === 'points' ? 'Poin' : 'Kalimat'}</span>
                             {note.pinned && <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold accent-bg-soft accent-ink"><Pin size={11} fill="currentColor" />Disematkan</span>}
@@ -968,15 +997,13 @@ function ReportsPage({ user, tasks, transactions, notes, budgets, goals }) {
     const maxValue = Math.max(1, ...monthly.flatMap((item) => [item.income, item.expenses]));
     const expensesByCategory = transactions.filter((item) => item.type === 'expense').reduce((groups, item) => ({ ...groups, [item.category]: (groups[item.category] || 0) + item.amount }), {});
     const categoryEntries = Object.entries(expensesByCategory).sort((a, b) => b[1] - a[1]);
-    const fourteenDaysAgo = dateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 13));
-    const recentExpenses = transactions.filter((item) => item.type === 'expense' && item.date >= fourteenDaysAgo && item.date <= dateKey(today));
-    const hasRecentExpenses = recentExpenses.length > 0;
+    const hasMonthlyData = monthly.some((item) => item.income > 0 || item.expenses > 0);
     return (
         <div>
             <PageIntro title="Laporan keuangan" text="Angka hanya cerita—gunakan untuk melihat kebiasaan, bukan menghakimi diri." />
             <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_0.7fr]">
                 <section className="card p-5 sm:p-6">
-                    <div className="mb-7"><h2 className="font-display font-extrabold tracking-tight theme-text">Arus uang</h2><p className="mt-1 text-xs theme-text-muted">Pemasukan dan pengeluaran enam bulan terakhir</p>{!hasRecentExpenses && <p className="mt-2 rounded-xl accent-bg-soft px-3 py-2 text-xs font-semibold theme-text-secondary">Tidak ada pengeluaran dalam 14 hari terakhir.</p>}</div>
+                    <div className="mb-7"><h2 className="font-display font-extrabold tracking-tight theme-text">Arus uang</h2><p className="mt-1 text-xs theme-text-muted">Pemasukan dan pengeluaran enam bulan terakhir</p>{!hasMonthlyData && <p className="mt-2 rounded-xl accent-bg-soft px-3 py-2 text-xs font-semibold theme-text-secondary">Belum ada transaksi dalam enam bulan terakhir, jadi grafiknya masih kosong.</p>}</div>
                     <div className="flex h-52 items-end justify-around gap-3 border-b pb-2 theme-border">
                         {monthly.map((item) => <div key={item.label} className="flex h-full flex-1 items-end justify-center gap-1.5">
                             <div title={`Pemasukan ${formatRupiah(item.income)}`} className="w-4 rounded-t-lg bg-emerald-500/90 transition-all hover:bg-emerald-500 sm:w-7" style={{ height: `${Math.max(item.income ? 8 : 2, (item.income / maxValue) * 100)}%` }} />
@@ -1001,7 +1028,7 @@ function ReportsPage({ user, tasks, transactions, notes, budgets, goals }) {
                             const rows = [...transactions].sort((a, b) => (a.date < b.date ? 1 : -1));
                             const header = ['Tanggal', 'Judul', 'Kategori', 'Jenis', 'Jumlah'].map(csvCell).join(',');
                             const lines = rows.map((item) => [item.date, item.title, item.category, item.type === 'income' ? 'Pemasukan' : 'Pengeluaran', item.amount].map(csvCell).join(','));
-                            downloadFile(`jurnalku-transaksi-${dateKey(today)}.csv`, [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
+                            downloadFile(`jurnalku-transaksi-${dateKey(today)}.csv`, '\uFEFF' + [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
                         }}
                         className="btn-ghost px-4 py-2.5 text-sm"
                     >
@@ -1125,7 +1152,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                                 </p>
                                 <div className="mt-4 flex gap-2">
                                     <button type="button" onClick={() => openFund(goal, 'fund')} className="btn-primary flex-1 px-3 py-2 text-xs">Tambah dana</button>
-                                    <button type="button" onClick={() => openFund(goal, 'withdraw')} className="btn-ghost flex-1 px-3 py-2 text-xs">Tarik dana</button>
+                                    <button type="button" disabled={goal.savedAmount <= 0} onClick={() => openFund(goal, 'withdraw')} className="btn-ghost flex-1 px-3 py-2 text-xs disabled:opacity-50">Tarik dana</button>
                                 </div>
                             </article>
                         );
@@ -1149,7 +1176,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                     </label>
                     <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Target (Rp)
-                        <input type="number" inputMode="numeric" min="1" required value={targetAmount} onChange={(event) => setTargetAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                        <input type="number" inputMode="numeric" min="1" step="1" required value={targetAmount} onChange={(event) => setTargetAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
                     <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Tanggal target (opsional)
@@ -1173,7 +1200,7 @@ function GoalsPage({ goals, onSaveGoal, onAdjustGoal, onDeleteGoal }) {
                 <form onSubmit={saveFund} className="space-y-4">
                     <label className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
                         Jumlah (Rp)
-                        <input type="number" inputMode="numeric" min="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
+                        <input type="number" inputMode="numeric" min="1" step="1" required autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="field px-3.5 py-3 text-sm font-normal" />
                     </label>
                     {activeGoal && <p className="text-xs theme-text-muted">Tersimpan saat ini: {formatRupiah(activeGoal.savedAmount)}</p>}
                     {error && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
@@ -1228,7 +1255,7 @@ function CalendarPage({ tasks, transactions, notes, onToggle, onEdit, onRemoveTa
                     <h2 className="font-display text-lg font-extrabold tracking-tight theme-text">{monthLabel(monthKeyValue)}</h2>
                     <div className="flex items-center gap-2">
                         <button type="button" onClick={() => shiftMonth(-1)} aria-label="Bulan sebelumnya" className="rounded-xl p-2 theme-text-muted theme-surface-hover"><ChevronLeft size={18} /></button>
-                        <button type="button" disabled={isCurrentMonth} onClick={() => { setView({ year: today.getFullYear(), month: today.getMonth() }); setSelected(dateKey(today)); }} className="btn-ghost px-3 py-2 text-xs disabled:opacity-50">Hari ini</button>
+                        <button type="button" disabled={isCurrentMonth && selected === dateKey(today)} onClick={() => { setView({ year: today.getFullYear(), month: today.getMonth() }); setSelected(dateKey(today)); }} className="btn-ghost px-3 py-2 text-xs disabled:opacity-50">Hari ini</button>
                         <button type="button" onClick={() => shiftMonth(1)} aria-label="Bulan berikutnya" className="rounded-xl p-2 theme-text-muted theme-surface-hover"><ChevronRight size={18} /></button>
                     </div>
                 </div>
