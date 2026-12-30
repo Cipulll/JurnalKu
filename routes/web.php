@@ -21,6 +21,7 @@ Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth
 
 Route::prefix('app-api')->middleware('auth')->group(function (): void {
     Route::get('/bootstrap', [JournalController::class, 'bootstrap'])->name('bootstrap');
+    Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:5,1');
     Route::post('/tasks', [JournalController::class, 'storeTask']);
     Route::patch('/tasks/{taskId}', [JournalController::class, 'updateTask'])->whereNumber('taskId');
     Route::delete('/tasks/{taskId}', [JournalController::class, 'deleteTask'])->whereNumber('taskId');

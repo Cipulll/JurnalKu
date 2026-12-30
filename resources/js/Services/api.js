@@ -104,6 +104,11 @@ export const api = {
         updateCsrfToken(response);
         return response;
     },
+    changePassword: async (details) => {
+        const response = await request('/app-api/change-password', { method: 'POST', body: details });
+        updateCsrfToken(response);
+        return response;
+    },
     createTask: (task) => request('/app-api/tasks', { method: 'POST', body: task }),
     updateTask: (id, task) => request(`/app-api/tasks/${id}`, { method: 'PATCH', body: task }),
     deleteTask: (id) => request(`/app-api/tasks/${id}`, { method: 'DELETE' }),

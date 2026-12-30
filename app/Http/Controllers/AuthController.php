@@ -60,6 +60,37 @@ class AuthController extends Controller
         ]);
     }
 
+    public function changePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'confirmed', 'different:current_password', Password::min(8)],
+        ], [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak sama.',
+            'password.different' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($data['current_password'], $user->password)) {
+            return response()->json([
+                'message' => 'Kata sandi saat ini tidak cocok.',
+                'errors' => ['current_password' => ['Kata sandi saat ini tidak cocok.']],
+            ], 422);
+        }
+
+        $user->forceFill(['password' => Hash::make($data['password'])])->save();
+        $request->session()->regenerate();
+
+        return response()->json([
+            'message' => 'Kata sandi berhasil diubah.',
+            'csrfToken' => csrf_token(),
+        ]);
+    }
+
     public function logout(Request $request): JsonResponse
     {
         Auth::logout();

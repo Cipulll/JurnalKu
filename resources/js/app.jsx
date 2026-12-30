@@ -12,6 +12,8 @@ import {
     Circle,
     Clock3,
     Download,
+    Eye,
+    EyeOff,
     Pencil,
     PiggyBank,
     Pin,
@@ -148,6 +150,11 @@ function App() {
     const [requestError, setRequestError] = useState('');
     const [toast, setToast] = useState('');
     const [sessionNotice, setSessionNotice] = useState('');
+    const [isPasswordOpen, setIsPasswordOpen] = useState(false);
+    const [passwordForm, setPasswordForm] = useState({ current_password: '', password: '', password_confirmation: '' });
+    const [visiblePasswords, setVisiblePasswords] = useState({});
+    const [passwordError, setPasswordError] = useState('');
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
 
     const showToast = (message) => {
         setToast(message);
@@ -475,6 +482,35 @@ function App() {
         }
     };
 
+    const openChangePassword = () => {
+        setPasswordForm({ current_password: '', password: '', password_confirmation: '' });
+        setVisiblePasswords({});
+        setPasswordError('');
+        setIsPasswordOpen(true);
+    };
+
+    const submitChangePassword = async (event) => {
+        event.preventDefault();
+        if (isChangingPassword) return;
+        setPasswordError('');
+        if (passwordForm.password !== passwordForm.password_confirmation) {
+            setPasswordError('Konfirmasi kata sandi baru tidak sama.');
+            return;
+        }
+        setIsChangingPassword(true);
+        try {
+            await api.changePassword(passwordForm);
+            setIsPasswordOpen(false);
+            setPasswordForm({ current_password: '', password: '', password_confirmation: '' });
+            showToast('Kata sandi berhasil diubah.');
+        } catch (error) {
+            const firstError = error.errors ? Object.values(error.errors).flat()[0] : '';
+            setPasswordError(firstError || error.message || 'Kata sandi gagal diubah. Coba lagi.');
+        } finally {
+            setIsChangingPassword(false);
+        }
+    };
+
     const quickAction = (action) => openAction(action);
     const titles = pageInfo[activePage] || pageInfo.dashboard;
 
@@ -506,6 +542,7 @@ function App() {
                     onQuickAction={quickAction}
                     user={user}
                     onLogout={logout}
+                    onChangePassword={openChangePassword}
                 />
                 <div className="min-w-0 flex-1">
                     <Navbar title={titles[0]} subtitle={titles[1]} onMenuClick={() => setIsMobileOpen(true)} />
@@ -611,6 +648,52 @@ function App() {
                     <div className="flex justify-end gap-2 pt-2">
                         <button type="button" disabled={isSaving} onClick={closeActionModal} className="btn-ghost px-4 py-2.5 text-sm">Batal</button>
                         <button type="submit" disabled={isSaving} className="btn-primary px-5 py-2.5 text-sm">{isSaving ? 'Menyimpan...' : editingItem ? 'Simpan perubahan' : 'Simpan'}</button>
+                    </div>
+                </form>
+            </Modal>
+
+            <Modal
+                isOpen={isPasswordOpen}
+                onClose={() => setIsPasswordOpen(false)}
+                title="Ubah kata sandi"
+                description="Masukkan kata sandi saat ini, lalu kata sandi baru minimal 8 karakter."
+                maxWidth="md"
+            >
+                <form onSubmit={submitChangePassword} className="space-y-4">
+                    {[
+                        ['current_password', 'Kata sandi saat ini', 'current-password'],
+                        ['password', 'Kata sandi baru', 'new-password'],
+                        ['password_confirmation', 'Konfirmasi kata sandi baru', 'new-password'],
+                    ].map(([field, label, autoComplete]) => (
+                        <label key={field} className="block space-y-1.5 text-xs font-semibold theme-text-secondary">
+                            {label}
+                            <span className="relative block">
+                                <input
+                                    autoFocus={field === 'current_password'}
+                                    required
+                                    minLength={field === 'current_password' ? undefined : 8}
+                                    type={visiblePasswords[field] ? 'text' : 'password'}
+                                    autoComplete={autoComplete}
+                                    value={passwordForm[field]}
+                                    onChange={(event) => setPasswordForm({ ...passwordForm, [field]: event.target.value })}
+                                    className="field px-3.5 py-3 pr-11 text-sm font-normal"
+                                />
+                                <button
+                                    type="button"
+                                    aria-label={visiblePasswords[field] ? `Sembunyikan ${label.toLowerCase()}` : `Tampilkan ${label.toLowerCase()}`}
+                                    aria-pressed={Boolean(visiblePasswords[field])}
+                                    onClick={() => setVisiblePasswords({ ...visiblePasswords, [field]: !visiblePasswords[field] })}
+                                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 theme-text-muted theme-surface-hover"
+                                >
+                                    {visiblePasswords[field] ? <EyeOff size={17} /> : <Eye size={17} />}
+                                </button>
+                            </span>
+                        </label>
+                    ))}
+                    {passwordError && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">{passwordError}</p>}
+                    <div className="flex justify-end gap-2 pt-2">
+                        <button type="button" disabled={isChangingPassword} onClick={() => setIsPasswordOpen(false)} className="btn-ghost px-4 py-2.5 text-sm">Batal</button>
+                        <button type="submit" disabled={isChangingPassword} className="btn-primary px-5 py-2.5 text-sm">{isChangingPassword ? 'Mengubah...' : 'Ubah kata sandi'}</button>
                     </div>
                 </form>
             </Modal>

@@ -3,6 +3,7 @@ import {
     CalendarDays,
     CheckSquare,
     FileText,
+    KeyRound,
     LayoutDashboard,
     LogOut,
     PieChart,
@@ -24,7 +25,7 @@ const navigationItems = [
     { id: 'reports', label: 'Laporan', icon: PieChart },
 ];
 
-export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOpen, onQuickAction, user, onLogout }) => {
+export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOpen, onQuickAction, user, onLogout, onChangePassword }) => {
     // Menu HP terbuka: kunci scroll latar dan tutup dengan Escape.
     useEffect(() => {
         if (!isMobileOpen) return undefined;
@@ -110,6 +111,9 @@ export const Sidebar = ({ activePage, setActivePage, isMobileOpen, setIsMobileOp
                         <p className="truncate text-sm font-bold theme-text">{user?.name}</p>
                         <p className="truncate text-xs theme-text-muted">{user?.email}</p>
                     </div>
+                    <button type="button" onClick={() => { setIsMobileOpen(false); onChangePassword?.(); }} title="Ubah kata sandi" aria-label="Ubah kata sandi" className="rounded-xl p-2 theme-text-muted transition theme-surface-hover">
+                        <KeyRound size={16} />
+                    </button>
                     <button type="button" onClick={onLogout} title="Keluar dari akun" aria-label="Keluar dari akun" className="rounded-xl p-2 theme-text-muted transition hover:bg-rose-500/10 hover:text-rose-600">
                         <LogOut size={16} />
                     </button>
