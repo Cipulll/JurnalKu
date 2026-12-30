@@ -1,3 +1,4 @@
+
 # Deploy JurnalKu ke Vercel (PHP + Postgres eksternal)
 
 Vercel tidak menjalankan PHP secara bawaan dan tidak menyediakan
@@ -32,7 +33,7 @@ isi untuk Production:
 - `APP_NAME=JurnalKu`
 - `APP_ENV=production`
 - `APP_DEBUG=false`
-- `APP_KEY=base64:K97xO9YooKqBq42CMdNwN+jqgiRHwROzKR50XMgPAyg=`
+- `APP_KEY=base64:<isi-dari-env-vars-jangan-commit>`
 - `APP_URL=https://jurnal-ku.vercel.app`
 - `APP_LOCALE=id`
 - `APP_FALLBACK_LOCALE=id`
