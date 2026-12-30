@@ -1,3 +1,4 @@
+
 # Deploy JurnalKu ke Render (gratis)
 
 File deploy Render sudah disiapkan: `render.yaml` (Blueprint), plus
@@ -21,7 +22,7 @@ git push origin main
    - Web service `jurnalku` (Docker, plan free)
    - Database `jurnalku-db` (Postgres, plan free)
 4. Isi nilai yang diminta Render (ditandai `sync: false` di `render.yaml`):
-   - `APP_KEY`: `base64:K97xO9YooKqBq42CMdNwN+jqgiRHwROzKR50XMgPAyg=`
+   - `APP_KEY`: `base64:<isi-dari-env-vars-jangan-commit>`
      (key yang sama seperti untuk Railway — jangan commit ke Git,
      isi hanya di Render)
    - `APP_URL`: isi setelah Render memberi domain, mis.
