@@ -1,3 +1,4 @@
+
 # Integrasi WhatsApp — JurnalKu
 
 Dengan integrasi ini, kamu cukup mengirim chat WhatsApp ke nomor bisnis
@@ -33,7 +34,7 @@ Di halaman pengaturan WhatsApp (bagian Webhook / Configuration):
 1. Klik **Edit** pada Callback URL, isi:
    - Callback URL: `https://jurnal-ku-orcin.vercel.app/whatsapp/webhook`
    - Verify Token: isi dengan token buatanmu sendiri, misalnya
-     `jurnalku-verify-TOKEN-ACAK` (bebas, yang penting kamu ingat —
+     `<verify-token-dari-env-vars>-ACAK` (bebas, yang penting kamu ingat —
      nilai inilah yang nanti dimasukkan ke Vercel sebagai
      `WHATSAPP_VERIFY_TOKEN`).
 2. Klik **Verify and save**. Meta akan memanggil URL di atas dengan
@@ -58,7 +59,7 @@ Variables**, tambahkan keempat variabel ini (Production):
 
 | Variable | Isi |
 | --- | --- |
-| `WHATSAPP_VERIFY_TOKEN` | Token yang kamu isi di langkah 2, contoh `jurnalku-verify-TOKEN-ACAK` |
+| `WHATSAPP_VERIFY_TOKEN` | Token yang kamu isi di langkah 2, contoh `<verify-token-dari-env-vars>-ACAK` |
 | `WHATSAPP_APP_SECRET` | App Secret dari Meta App Dashboard → Settings → Basic |
 | `WHATSAPP_TOKEN` | Token dari langkah 3 |
 | `WHATSAPP_PHONE_NUMBER_ID` | Phone number ID dari langkah 3 |
