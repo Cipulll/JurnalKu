@@ -68,7 +68,9 @@ const downloadFile = (filename, content, type) => {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    // Tunda revoke: di sebagian browser mobile unduhan bisa batal bila
+    // URL dicabut sinkron tepat setelah click().
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 const csvCell = (value) => {
     const text = String(value ?? '');
@@ -1136,9 +1138,9 @@ function ReportsPage({ user, tasks, transactions, notes, budgets, goals }) {
                     <button
                         type="button"
                         onClick={() => {
-                            const rows = [...transactions].sort((a, b) => (a.date < b.date ? 1 : -1));
+                            const rows = sortTransactions(transactions);
                             const header = ['Tanggal', 'Judul', 'Kategori', 'Jenis', 'Jumlah'].map(csvCell).join(',');
-                            const lines = rows.map((item) => [item.date, item.title, item.category, item.type === 'income' ? 'Pemasukan' : 'Pengeluaran', item.amount].map(csvCell).join(','));
+                            const lines = rows.map((item) => [item.date, item.title, item.category, item.type === 'income' ? 'Pemasukan' : 'Pengeluaran', item.type === 'income' ? item.amount : -item.amount].map(csvCell).join(','));
                             downloadFile(`jurnalku-transaksi-${dateKey(today)}.csv`, '\uFEFF' + [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
                         }}
                         className="btn-ghost px-4 py-2.5 text-sm"

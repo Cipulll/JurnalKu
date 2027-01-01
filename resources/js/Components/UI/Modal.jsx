@@ -12,6 +12,10 @@ export const Modal = ({
     showCloseButton = true,
 }) => {
     const boxRef = useRef(null);
+    // Simpan onClose di ref: parent sering memberi fungsi inline baru tiap
+    // render, dan effect tidak boleh jalan ulang (mencuri fokus) karenanya.
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
 
     useEffect(() => {
         if (!isOpen) return undefined;
@@ -22,7 +26,7 @@ export const Modal = ({
             (first || boxRef.current)?.focus?.();
         }, 50);
         const onKeyDown = (event) => {
-            if (event.key === 'Escape') onClose();
+            if (event.key === 'Escape') onCloseRef.current();
             if (event.key === 'Tab' && boxRef.current) {
                 const focusable = boxRef.current.querySelectorAll(
                     'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [href]'
@@ -46,7 +50,7 @@ export const Modal = ({
             document.removeEventListener('keydown', onKeyDown);
             previouslyFocused?.focus?.();
         };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 

@@ -13,6 +13,12 @@ class AuthController extends Controller
 {
     public function register(Request $request): JsonResponse
     {
+        // Normalisasi email sebelum validasi unik: tanpa ini, varian beda
+        // kapital lolos validasi lalu gagal 500 saat disimpan lowercase.
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => mb_strtolower(trim($request->input('email')))]);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -82,7 +88,12 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $user->forceFill(['password' => Hash::make($data['password'])])->save();
+        // Cabut token "ingat saya" lama agar sesi perangkat lain tidak
+        // tetap masuk dengan kata sandi lama.
+        $user->forceFill([
+            'password' => Hash::make($data['password']),
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
         $request->session()->regenerate();
 
         return response()->json([

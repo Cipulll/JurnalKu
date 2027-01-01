@@ -83,7 +83,7 @@ async function request(path, { method = 'GET', body } = {}, attempt = 0) {
 
 function updateCsrfToken(response) {
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
-    if (csrfMeta && response.csrfToken) csrfMeta.content = response.csrfToken;
+    if (csrfMeta && response?.csrfToken) csrfMeta.content = response.csrfToken;
 }
 
 export const api = {
